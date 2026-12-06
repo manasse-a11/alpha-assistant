@@ -130,13 +130,14 @@ export default function App() {
         setAuthReady(true);
         if (current) {
           try {
-            const [history, saved, taskList, learning, actionQueue, notificationList] = await Promise.all([
+            const [history, saved, taskList, learning, actionQueue, notificationList, docList] = await Promise.all([
               api.get('/api/chat/history'),
               api.get('/api/memories'),
               api.get('/api/tasks'),
               api.get('/api/preferences'),
               api.get('/api/approvals'),
               api.get('/api/notifications'),
+              api.get('/api/documents'),
             ]);
             if (history.data.messages?.length) setMessages(history.data.messages);
             setMemories(saved.data.memories || []);
@@ -144,8 +145,9 @@ export default function App() {
             setPreferences(learning.data.preferences || []);
             setApprovals(actionQueue.data.approvals || []);
             setNotificationItems(notificationList.data.notifications || []);
+      setDocuments(docList.data.documents || []);
             setSettings(null);
-            setDocuments([]);
+            setDocuments(docList.data.documents || []);
           } catch {
             setNotice(
               'Could not load your saved Alpha data. Please refresh or sign in again.'
@@ -202,9 +204,9 @@ export default function App() {
       const current = await auth.signIn(authEmail.trim(), authPassword, authName.trim(), authMode === 'register');
       setUser(current);
       setAuthReady(true);
-      const [history, saved, taskList, learning, actionQueue, notificationList] = await Promise.all([
+      const [history, saved, taskList, learning, actionQueue, notificationList, docList] = await Promise.all([
         api.get('/api/chat/history'), api.get('/api/memories'), api.get('/api/tasks'),
-        api.get('/api/preferences'), api.get('/api/approvals'), api.get('/api/notifications'),
+        api.get('/api/preferences'), api.get('/api/approvals'), api.get('/api/notifications'), api.get('/api/documents'),
       ]);
       if (history.data.messages?.length) setMessages(history.data.messages);
       setMemories(saved.data.memories || []);
