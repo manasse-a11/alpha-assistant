@@ -74,7 +74,6 @@ export default function App() {
   const [editMissionPriority, setEditMissionPriority] = useState<'low' | 'normal' | 'high' | 'urgent'>('normal');
   const [editMissionProject, setEditMissionProject] = useState('');
   const [missionBusy, setMissionBusy] = useState(false);
-  const [settings, setSettings] = useState<{ groqConfigured: boolean; strategy: string; autonomy: string; fastModel: string; reasoningModel: string } | null>(null);
   const [preferences, setPreferences] = useState<Preference[]>([]);
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [memoryQuery, setMemoryQuery] = useState('');
@@ -146,7 +145,6 @@ export default function App() {
             setApprovals(actionQueue.data.approvals || []);
             setNotificationItems(notificationList.data.notifications || []);
       setDocuments(docList.data.documents || []);
-            setSettings(null);
             setDocuments(docList.data.documents || []);
           } catch {
             setNotice(
