@@ -143,7 +143,7 @@ async function handleApi(request: Request, env: Env) {
 
   if (request.method === "GET" && path === "/api/preferences") {
     const rows = await env.DB.prepare(
-      "SELECT id,content,rationale,status,created_at AS createdAt FROM preferences WHERE user_id=? ORDER BY created_at DESC LIMIT 100"
+      "SELECT id,content,rationale,status,created_at AS createdAt FROM preferences WHERE user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 100"
     ).bind(user.id).all();
     return json({ preferences: rows.results || [] });
   }
