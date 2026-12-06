@@ -12,6 +12,7 @@ interface AlphaD1Statement {
 }
 interface AlphaD1Database {
   prepare(query: string): AlphaD1Statement;
+  batch(statements: AlphaD1Statement[]): Promise<AlphaD1Result[]>;
 }
 
 type Env = {
@@ -530,9 +531,10 @@ async function handleApi(request: Request, env: Env) {
     const priority = ["low", "normal", "high", "urgent"].includes(body?.priority) ? body.priority : "normal";
     const project = body?.project == null ? null : String(body.project).trim().slice(0, 120) || null;
     const remindAt = Number.isFinite(body?.remindAt) ? Number(body.remindAt) : null;
-    if (!title || title.length > 240) return json({ error: "Task title must contain 1–240 characters." }, 400);
-    const id = crypto.randomUUID();
     const now = Date.now();
+    if (!title || title.length > 240) return json({ error: "Task title must contain 1–240 characters." }, 400);
+    if (remindAt !== null && (remindAt <= now || remindAt > now + 365 * 86400000)) return json({ error: "Choose a reminder time in the future, within the next 12 months." }, 400);
+    const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO tasks (id,user_id,title,done,priority,project,remind_at,created_at,updated_at) VALUES (?,?,?,0,?,?,?,?,?)")
       .bind(id, user.id, title, priority, project, remindAt, now, now).run();
     return json({ task: { id, title, done: false, priority, project, remindAt, createdAt: now, updatedAt: now } }, 201);
@@ -548,13 +550,20 @@ async function handleApi(request: Request, env: Env) {
       if (!title || title.length > 240) return json({ error: "Task title must contain 1–240 characters." }, 400);
       fields.push("title=?"); values.push(title);
     }
-    if (typeof body?.done === "boolean") { fields.push("done=?"); values.push(body.done ? 1 : 0); }
+    if (typeof body?.done === "boolean") {
+      fields.push("done=?"); values.push(body.done ? 1 : 0);
+      if (body.done) { fields.push("remind_at=?"); values.push(null); }
+    }
     if (["low", "normal", "high", "urgent"].includes(body?.priority)) { fields.push("priority=?"); values.push(body.priority); }
     if (body && Object.prototype.hasOwnProperty.call(body, "project")) {
       fields.push("project=?"); values.push(body.project == null ? null : String(body.project).trim().slice(0, 120) || null);
     }
     if (body && Object.prototype.hasOwnProperty.call(body, "remindAt")) {
-      fields.push("remind_at=?"); values.push(Number.isFinite(body.remindAt) ? Number(body.remindAt) : null);
+      const nextReminder = Number.isFinite(body.remindAt) ? Number(body.remindAt) : null;
+      if (nextReminder !== null && (nextReminder <= Date.now() || nextReminder > Date.now() + 365 * 86400000)) {
+        return json({ error: "Choose a reminder time in the future, within the next 12 months." }, 400);
+      }
+      fields.push("remind_at=?"); values.push(nextReminder);
     }
     if (!fields.length) return json({ error: "No valid task changes were provided." }, 400);
     fields.push("updated_at=?"); values.push(Date.now(), taskMatch[1], user.id);
@@ -665,5 +674,12 @@ export default {
       catch { return json({ error: "An unexpected server error occurred." }, 500); }
     }
     return env.ASSETS.fetch(request);
+  },
+  async scheduled(_controller: { cron: string; scheduledTime: number }, env: Env) {
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO notifications (id,user_id,title,body,created_at) SELECT 'reminder:' || id || ':' || remind_at,user_id,'Mission reminder',title,? FROM tasks WHERE done=0 AND remind_at IS NOT NULL AND remind_at<=? ORDER BY remind_at LIMIT 100").bind(now, now),
+      env.DB.prepare("UPDATE tasks SET remind_at=NULL,updated_at=? WHERE done=0 AND id IN (SELECT id FROM tasks WHERE done=0 AND remind_at IS NOT NULL AND remind_at<=? ORDER BY remind_at LIMIT 100)").bind(now, now),
+    ]);
   },
 };
