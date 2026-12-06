@@ -1,0 +1,43 @@
+[
+  {
+    "name": "Private chat, image understanding and hybrid routing",
+    "sanity": true,
+    "viewport": "mobile",
+    "covers": ["authentication", "private chat", "hybrid AI response", "conversation persistence", "image recognition", "user-selected image uploads", "approval-first policy"],
+    "description": "Verifies Alpha's authenticated core conversation and image workflow.",
+    "steps": ["Sign in to Alpha", "Send a short question", "Attach a selected image and ask Alpha to describe it", "Refresh the page"],
+    "expected": "The response uses the selected image, chat history persists, and Alpha does not claim ungranted device access."
+  },
+  {
+    "name": "Manage missions, priorities and reminders",
+    "viewport": "mobile",
+    "covers": ["mission creation", "mission editing", "priority and project labels", "active and completed filters", "scheduled reminder persistence", "five-minute reminder cron", "mission completion and deletion"],
+    "description": "Verifies mission management and scheduled reminders.",
+    "steps": ["Create a mission with a future reminder, High priority and a project label", "Edit its title and priority", "Filter active missions", "Complete and delete a test mission"],
+    "expected": "Mission details persist and due reminders create an Alpha notification."
+  },
+  {
+    "name": "Analyze, search and convert document action items",
+    "viewport": "mobile",
+    "covers": ["PDF text extraction", "DOCX text extraction", "XLSX and XLS sheet extraction", "text and image document analysis", "structured AI extraction", "private document history", "document library search", "document action item to mission conversion"],
+    "description": "Verifies supported document formats are extracted, analyzed, searchable and convertible into missions.",
+    "steps": ["Upload a small text or PDF brief", "Analyze and save the report", "Search the document library for a phrase in its title or summary", "Add one extracted action item to Missions", "Refresh and reopen the saved report"],
+    "expected": "The report is searchable and persists, and the selected action item appears as a mission."
+  },
+  {
+    "name": "Explicit device permissions and audio transcription",
+    "viewport": "mobile",
+    "covers": ["user-initiated screen sharing", "screen share stop control", "single-frame screen inspection", "selected audio clip transcription", "permission capability disclosure", "no cross-app media access claims"],
+    "description": "Verifies screen capture starts only from a user click and audio analysis uses a user-selected clip.",
+    "steps": ["Open Device access", "Press Share screen and approve a browser source if supported", "Inspect a current frame and verify it is queued in chat", "Stop sharing", "Choose a supported audio clip under 2 MB"],
+    "expected": "The browser permission prompt controls screen access, the user can stop the stream, and selected audio is transcribed for review without claiming access to other apps."
+  },
+  {
+    "name": "Voice, notifications, memory and approval controls",
+    "viewport": "mobile",
+    "covers": ["microphone permission", "voice transcription", "speech playback", "wake phrase foreground limitation", "notification inbox and read state", "user-controlled memory", "approval queue and non-execution"],
+    "description": "Verifies voice and user-governed personal data features remain available.",
+    "steps": ["Record and transcribe a short voice note", "Listen to an Alpha reply", "Open Notifications and mark an alert read", "Save and search a memory", "Review a pending approval"],
+    "expected": "Voice, notification and memory workflows function, and an approval decision is recorded without falsely executing an external action."
+  }
+]
