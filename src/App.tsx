@@ -768,8 +768,7 @@ export default function App() {
       setResearch(item.summary);
       setResearchMeta(item);
       setResearchHistory(current => [item, ...current.filter(entry => entry.id !== item.id)].slice(0, 30));
-      const activity = await api.get('/api/agents/activity');
-      setAgentRuns(activity.data.runs || []);
+      void api.get('/api/agents/activity').then(activity => setAgentRuns(activity.data.runs || [])).catch(() => undefined);
     } catch (error) {
       setNotice(
         error instanceof Error
@@ -923,7 +922,7 @@ export default function App() {
         <button className={tab === 'memory' ? 'dock-item active' : 'dock-item'} onClick={() => { setTab('memory'); setMobileMoreOpen(false); }}>
           <span className="dock-icon">⌁</span><small>Memory</small>
         </button>
-        <button className={['research', 'documents', 'access', 'settings'].includes(tab) || mobileMoreOpen ? 'dock-item active' : 'dock-item'} onClick={() => setMobileMoreOpen(value => !value)}>
+        <button className={['research', 'documents', 'access', 'settings', 'activity'].includes(tab) || mobileMoreOpen ? 'dock-item active' : 'dock-item'} onClick={() => setMobileMoreOpen(value => !value)}>
           <span className="dock-icon">•••</span><small>More</small>
         </button>
       </div>
