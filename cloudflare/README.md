@@ -6,15 +6,15 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 
 - Original application files are preserved on `main`.
 - This branch contains the first Cloudflare Worker, D1 schema, and Workers configuration.
-- Worker endpoints currently include health check, email/password registration and login, logout/session restore, chat history, AI chat, and user-scoped task and memory CRUD/search.
+- Worker endpoints currently include health check, email/password registration and login, logout/session restore, chat history, AI chat, and user-scoped task, memory, notification-inbox, learning-preference, and approval APIs.
 - An initial agent registry now classifies chat requests into Alpha Chat, Deep Research, Mission Agent, Document Analyst, Memory Curator, Monitor, Morning Briefing, and Code Assistant.
 - A reviewed starter skills catalog and D1 tables for agent runs, schedules, run events, and approved skills have been added.
 - The OpenJarvis adaptation blueprint maps its main ideas into Alpha's own product and phased delivery plan.
 - Alpha's original colours are retained: background `#050b13`, panel `#091a2a`, text `#dcecf7`, cyan `#45d8ff`, blue `#168cff`, and border `rgba(77, 166, 220, .19)`.
 - The React app now uses a first-party same-origin fetch client; its AppDeploy client dependency has been removed from the frontend source.
 - The agent registry currently selects an agent and provides its instruction profile. The corresponding tools, schedules, skills execution, and full multi-step agent loop are not yet connected.
-- The React app now has first-party email/password registration and login, and connects chat, tasks, and memories to the Worker API. Tasks support list/create/update/complete/delete; memories support list/search/create/delete.
-- The frontend deliberately loads only migrated endpoints at startup. Documents, notifications, preferences, approvals, research, voice transcription, push notifications, and image understanding remain unavailable until their backend routes are migrated. Unsupported features return or display an unavailable state rather than being represented as working.
+- The React app now has first-party email/password registration and login, and connects chat, tasks, memories, notifications, learning suggestions, and approvals to the Worker API. Tasks support list/create/update/complete/delete; memories support list/search/create/delete; notifications support list/mark-read; learning suggestions and approval requests support review decisions.
+- The frontend deliberately loads only migrated endpoints at startup. Documents, research, voice transcription, push delivery, and image understanding remain unavailable until their backend routes are migrated. Push subscription controls currently explain that limitation; unsupported actions are not represented as working.
 - The D1 database ID in `wrangler.jsonc` is intentionally a placeholder.
 - No production deployment has been made.
 
