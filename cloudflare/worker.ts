@@ -126,6 +126,63 @@ async function handleApi(request: Request, env: Env) {
     return json({ messages: (rows.results || []).reverse() });
   }
 
+  if (request.method === "GET" && path === "/api/notifications") {
+    const rows = await env.DB.prepare(
+      "SELECT id,title,body,created_at AS createdAt,read_at AS readAt FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100"
+    ).bind(user.id).all();
+    return json({ notifications: rows.results || [] });
+  }
+
+  const notificationReadMatch = path.match(/^\\/api\\/notifications\\/([a-f0-9-]+)\\/read$/i);
+  if (notificationReadMatch && request.method === "POST") {
+    const result = await env.DB.prepare(
+      "UPDATE notifications SET read_at=? WHERE id=? AND user_id=?"
+    ).bind(Date.now(), notificationReadMatch[1], user.id).run();
+    return result.meta.changes ? json({ ok: true }) : json({ error: "Notification not found." }, 404);
+  }
+
+  if (request.method === "GET" && path === "/api/preferences") {
+    const rows = await env.DB.prepare(
+      "SELECT id,content,rationale,status,created_at AS createdAt FROM preferences WHERE user_id=? ORDER BY created_at DESC LIMIT 100"
+    ).bind(user.id).all();
+    return json({ preferences: rows.results || [] });
+  }
+
+  const preferenceDecisionMatch = path.match(/^\\/api\\/preferences\\/([a-f0-9-]+)\\/decision$/i);
+  if (preferenceDecisionMatch && request.method === "POST") {
+    const body = await request.json().catch(() => null) as any;
+    const decision = body?.decision;
+    if (!["approve", "reject"].includes(decision)) return json({ error: "Decision must be approve or reject." }, 400);
+    const preference = await env.DB.prepare("SELECT content FROM preferences WHERE id=? AND user_id=?")
+      .bind(preferenceDecisionMatch[1], user.id).first<{ content: string }>();
+    if (!preference) return json({ error: "Learning suggestion not found." }, 404);
+    const now = Date.now();
+    await env.DB.prepare("UPDATE preferences SET status=?,decision_at=? WHERE id=? AND user_id=?")
+      .bind(decision === "approve" ? "approved" : "rejected", now, preferenceDecisionMatch[1], user.id).run();
+    if (decision === "approve") {
+      await env.DB.prepare("INSERT INTO memories (id,user_id,content,category,created_at) VALUES (?,?,?,?,?)")
+        .bind(crypto.randomUUID(), user.id, preference.content, "preference", now).run();
+    }
+    return json({ ok: true, status: decision === "approve" ? "approved" : "rejected" });
+  }
+
+  if (request.method === "GET" && path === "/api/approvals") {
+    const rows = await env.DB.prepare(
+      "SELECT id,title,details,status,created_at AS createdAt FROM approvals WHERE user_id=? ORDER BY created_at DESC LIMIT 100"
+    ).bind(user.id).all();
+    return json({ approvals: rows.results || [] });
+  }
+
+  const approvalDecisionMatch = path.match(/^\\/api\\/approvals\\/([a-f0-9-]+)\\/decision$/i);
+  if (approvalDecisionMatch && request.method === "POST") {
+    const body = await request.json().catch(() => null) as any;
+    const decision = body?.decision;
+    if (!["approve", "reject"].includes(decision)) return json({ error: "Decision must be approve or reject." }, 400);
+    const result = await env.DB.prepare("UPDATE approvals SET status=?,decision_at=? WHERE id=? AND user_id=?")
+      .bind(decision === "approve" ? "approved" : "rejected", Date.now(), approvalDecisionMatch[1], user.id).run();
+    return result.meta.changes ? json({ ok: true, status: decision === "approve" ? "approved" : "rejected" }) : json({ error: "Approval request not found." }, 404);
+  }
+
   if (request.method === "GET" && path === "/api/tasks") {
     const rows = await env.DB.prepare(
       "SELECT id,title,done,priority,project,remind_at AS remindAt,created_at AS createdAt,updated_at AS updatedAt FROM tasks WHERE user_id=? ORDER BY done ASC, created_at DESC LIMIT 200"
