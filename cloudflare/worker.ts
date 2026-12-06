@@ -177,8 +177,8 @@ async function handleApi(request: Request, env: Env) {
   if (request.method === "GET" && path === "/api/memories") {
     const query = (url.searchParams.get("q") || "").trim().slice(0, 160);
     const rows = query
-      ? await env.DB.prepare("SELECT id,content,category,created_at AS createdAt FROM memories WHERE user_id=? AND content LIKE ? ESCAPE '\\\\' ORDER BY created_at DESC LIMIT 100")
-          .bind(user.id, "%" + query.replace(/[\\\\%_]/g, "\\\\$&") + "%").all()
+      ? await env.DB.prepare("SELECT id,content,category,created_at AS createdAt FROM memories WHERE user_id=? AND content LIKE ? ESCAPE '\\' ORDER BY created_at DESC LIMIT 100")
+          .bind(user.id, "%" + query.replace(/[\\%_]/g, "\\$&") + "%").all()
       : await env.DB.prepare("SELECT id,content,category,created_at AS createdAt FROM memories WHERE user_id=? ORDER BY created_at DESC LIMIT 100")
           .bind(user.id).all();
     return json({ memories: rows.results || [] });
