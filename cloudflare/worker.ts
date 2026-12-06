@@ -42,7 +42,7 @@ function isPublicResearchUrl(raw: string) {
   try { parsed = new URL(raw); } catch { return null; }
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") return null;
   const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (!host.includes(".") || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return null;
+  if (!host.includes(".") || host.includes(":") || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return null;
   if (/^(10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) return null;
   if (host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80:")) return null;
   parsed.hash = "";
@@ -236,6 +236,8 @@ async function handleApi(request: Request, env: Env) {
     if (!rawUrl || rawUrl.length > 2048) return json({ error: "Enter a webpage URL under 2,048 characters." }, 400);
     const startedAt = Date.now();
     const runId = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO agent_runs (id,user_id,agent_id,status,started_at,model_id,input_chars,tool_count) VALUES (?,?,?,?,?,?,?,?)")
+      .bind(runId, user.id, "deep_research", "started", startedAt, MODEL, rawUrl.length, 1).run();
     try {
       const source = await fetchPublicArticle(rawUrl);
       const prompt = [
@@ -262,18 +264,16 @@ async function handleApi(request: Request, env: Env) {
       const output = { id: runId, title: source.title, url: source.url, summary, createdAt: completedAt };
       await env.DB.prepare("INSERT INTO research_runs (id,user_id,query,result_json,created_at) VALUES (?,?,?,?,?)")
         .bind(runId, user.id, source.url, JSON.stringify(output), completedAt).run();
-      await env.DB.prepare("INSERT INTO agent_runs (id,user_id,agent_id,status,started_at,finished_at,duration_ms,model_id,input_chars,output_chars,tool_count) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(runId, user.id, "deep_research", "succeeded", startedAt, completedAt, completedAt - startedAt, MODEL, source.text.length, summary.length, 1).run();
+      await env.DB.prepare("UPDATE agent_runs SET status='succeeded',finished_at=?,duration_ms=?,input_chars=?,output_chars=? WHERE id=? AND user_id=?")
+        .bind(completedAt, completedAt - startedAt, source.text.length, summary.length, runId, user.id).run();
       await env.DB.prepare("INSERT INTO agent_run_events (id,run_id,event_type,tool_name,duration_ms,success,safe_summary,created_at) VALUES (?,?,?,?,?,?,?,?)")
         .bind(crypto.randomUUID(), runId, "source_fetched", "public_web_fetch", completedAt - startedAt, 1, "Fetched and extracted readable text from " + new URL(source.url).hostname, completedAt).run();
       return json(output);
     } catch (error) {
       const completedAt = Date.now();
       const message = error instanceof Error ? error.message : "Research failed.";
-      if (!/public HTTPS|Local addresses|blocked|redirected to|HTTP |HTML webpage|too large|readable webpage|redirected too many/i.test(message)) {
-        await env.DB.prepare("INSERT INTO agent_runs (id,user_id,agent_id,status,started_at,finished_at,duration_ms,model_id,input_chars,output_chars,tool_count,error_code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
-          .bind(runId, user.id, "deep_research", "failed", startedAt, completedAt, completedAt - startedAt, MODEL, 0, 0, 0, "research_failed").run();
-      }
+      await env.DB.prepare("UPDATE agent_runs SET status='failed',finished_at=?,duration_ms=?,error_code='research_failed' WHERE id=? AND user_id=?")
+        .bind(completedAt, completedAt - startedAt, runId, user.id).run();
       return json({ error: /public HTTPS|Local addresses|blocked|redirected to|HTTP |HTML webpage|too large|readable webpage|redirected too many/i.test(message) ? message : "Research could not finish. The webpage or free AI allowance may be temporarily unavailable; no paid service was used." }, 502);
     }
   }
