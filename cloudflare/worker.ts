@@ -282,7 +282,9 @@ async function handleApi(request: Request, env: Env) {
       const message = error instanceof Error ? error.message : "Research failed.";
       await env.DB.prepare("UPDATE agent_runs SET status='failed',finished_at=?,duration_ms=?,error_code='research_failed' WHERE id=? AND user_id=?")
         .bind(completedAt, completedAt - startedAt, runId, user.id).run();
-      return json({ error: /public HTTPS|Local addresses|blocked|redirected to|HTTP |HTML webpage|too large|readable webpage|redirected too many/i.test(message) ? message : "Research could not finish. The webpage or free AI allowance may be temporarily unavailable; no paid service was used." }, 502);
+      const invalidInput = /public HTTPS|Local addresses|blocked|redirected to|redirected too many/i.test(message);
+      const sourceError = /HTTP |HTML webpage|too large|readable webpage/i.test(message);
+      return json({ error: invalidInput || sourceError ? message : "Research could not finish. The webpage or free AI allowance may be temporarily unavailable; no paid service was used." }, invalidInput ? 400 : 502);
     }
   }
 
