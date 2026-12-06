@@ -936,7 +936,7 @@ export default function App() {
           <button onClick={() => { setTab('documents'); setMobileMoreOpen(false); }}>▤ <span>Documents</span></button>
           <button onClick={() => { setTab('access'); setMobileMoreOpen(false); }}>⌘ <span>Device access</span></button>
           <button onClick={() => { setTab('settings'); setMobileMoreOpen(false); }}>⚙ <span>Intelligence & approvals</span></button>
-          <button onClick={async () => { setTab('activity'); setMobileMoreOpen(false); try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); } catch { setNotice('Could not load agent activity.'); } }}>◷ <span>Agent activity</span></button>
+          <button onClick={async () => { setTab('activity'); setMobileMoreOpen(false); try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); setAgentEvents(result.data.events || []); } catch { setNotice('Could not load agent activity.'); } }}>◷ <span>Agent activity</span></button>
           <button onClick={async () => { await auth.signOut(); location.reload(); }}>↗ <span>Sign out</span></button>
         </div>
       )}
@@ -1197,7 +1197,7 @@ export default function App() {
             <p className="muted">A transparent record of Alpha runs, selected agents, outcomes and processing time. No background agent is claimed to be running.</p>
             <div className="activity-toolbar">
               <span>{agentRuns.length} recent runs</span>
-              <button className="quiet-button" onClick={async () => { try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); } catch { setNotice('Could not refresh agent activity.'); } }}>↻ Refresh</button>
+              <button className="quiet-button" onClick={async () => { try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); setAgentEvents(result.data.events || []); } catch { setNotice('Could not refresh agent activity.'); } }}>↻ Refresh</button>
             </div>
             {agentRuns.length === 0 ? <div className="empty">No agent runs have been recorded yet. Chat, research, document analysis or voice transcription will appear here.</div> : (
               <div className="activity-list">
