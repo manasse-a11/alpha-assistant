@@ -346,7 +346,7 @@ async function handleApi(request: Request, env: Env) {
     await env.DB.prepare("INSERT INTO agent_runs (id,user_id,agent_id,status,started_at,model_id,input_chars,tool_count) VALUES (?,?,?,?,?,?,?,?)")
       .bind(voiceRunId, user.id, "voice_transcription", "started", voiceStartedAt, SPEECH_MODEL, audio.data.length, 1).run();
     try {
-      const result = await env.AI.run(SPEECH_MODEL, { audio: audio.data, task: "transcribe" });
+      const result = await env.AI.run(SPEECH_MODEL, { audio: audio.data });
       const transcript = String(result?.text || "").trim();
       if (!transcript) throw new Error("No clear speech was detected in that recording.");
       const voiceFinishedAt = Date.now();
