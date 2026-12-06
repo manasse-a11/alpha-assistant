@@ -11,16 +11,17 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 - A reviewed starter skills catalog and D1 tables for agent runs, schedules, run events, and approved skills have been added.
 - The OpenJarvis adaptation blueprint maps its main ideas into Alpha's own product and phased delivery plan.
 - Alpha's original colours are retained: background `#050b13`, panel `#091a2a`, text `#dcecf7`, cyan `#45d8ff`, blue `#168cff`, and border `rgba(77, 166, 220, .19)`.
-- The original React app still imports `@appdeploy/client`; it is **not yet Cloudflare-ready**.
+- The React app now uses a first-party same-origin fetch client; its AppDeploy client dependency has been removed from the frontend source.
 - The agent registry currently selects an agent and provides its instruction profile. The corresponding tools, schedules, skills execution, and full multi-step agent loop are not yet connected.
-- Tasks now support list/create/update/delete, and memories support list/search/create/delete. The React app still cannot use these routes until its `@appdeploy/client` calls are replaced. Other original routes remain unmigrated: documents, notifications, preferences, approvals, research, voice transcription, and push notifications.
+- The React app now has first-party email/password registration and login, and connects chat, tasks, and memories to the Worker API. Tasks support list/create/update/complete/delete; memories support list/search/create/delete.
+- The frontend deliberately loads only migrated endpoints at startup. Documents, notifications, preferences, approvals, research, voice transcription, push notifications, and image understanding remain unavailable until their backend routes are migrated. Unsupported features return or display an unavailable state rather than being represented as working.
 - The D1 database ID in `wrangler.jsonc` is intentionally a placeholder.
 - No production deployment has been made.
 
 ## Next engineering work
 
-1. Replace the AppDeploy frontend client with a same-origin fetch client and a first-party sign-in/sign-up UI, then connect the existing task and memory screens to the new endpoints.
-2. Migrate the remaining routes used by `src/App.tsx` to D1 and Workers.
+1. Migrate the remaining routes used by `src/App.tsx` to D1 and Workers, including documents, notifications, preferences, approvals, research, voice and image understanding.
+2. Add rate limits, CSRF/origin validation, password-reset and account-recovery policy, and security tests before production.
 3. Implement tool contracts, user approvals, bounded agent loops, skills review/install controls, and scheduled agent execution.
 4. Migrate research and document analysis with reliable citations and safe file handling.
 5. Add input validation, rate limits, CSRF protection for cookie-authenticated mutations, and security tests.
