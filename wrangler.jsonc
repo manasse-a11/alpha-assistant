@@ -12,7 +12,8 @@
     {
       "binding": "DB",
       "database_name": "alpha-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "cloudflare/migrations"
     }
   ],
   "ai": {
