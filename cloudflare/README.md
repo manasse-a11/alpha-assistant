@@ -6,7 +6,7 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 
 - Original application files are preserved on `main`.
 - This branch contains the first Cloudflare Worker, D1 schema, and Workers configuration.
-- Worker endpoints currently include health check, email/password registration and login, logout/session restore, chat history, text and image chat, Whisper audio transcription, and user-scoped task, memory, document-analysis, notification-inbox, learning-preference, and approval APIs.
+- Worker endpoints currently include health check, private first-account email/password registration, rate-limited login, logout/session restore, chat history, text and image chat, Whisper audio transcription, and user-scoped task, memory, document-analysis, notification-inbox, learning-preference, and approval APIs.
 - An initial agent registry now classifies chat requests into Alpha Chat, Deep Research, Mission Agent, Document Analyst, Memory Curator, Monitor, Morning Briefing, and Code Assistant.
 - A reviewed starter skills catalog and D1 tables for agent runs, schedules, run events, and approved skills have been added.
 - The OpenJarvis adaptation blueprint maps its main ideas into Alpha's own product and phased delivery plan.
@@ -16,7 +16,7 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 - The agent registry currently selects an agent and provides its instruction profile. The corresponding tools, schedules, skills execution, and full multi-step agent loop are not yet connected.
 - The React app now has first-party email/password registration and login, and connects chat, tasks, memories, text/image document analysis, image Q&A, voice transcription, notifications, learning suggestions, approvals, source-grounded webpage research, research history, and agent activity to the Worker API. Tasks support list/create/update/complete/delete; memories support list/search/create/delete; text and image documents support analyze/list and converting action items into tasks; selected images are analyzed with Moondream and audio is transcribed with Whisper; notifications support list/mark-read; learning suggestions and approval requests support review decisions.
 - Public HTTPS webpage research is now implemented with redirect revalidation, local/private IP rejection, HTML-only fetching, a 1.5 MB response cap, a 12-second timeout, and explicit untrusted-source instructions. Research summaries and source URLs are saved to the signed-in user's D1 history. Agent activity records chat, research, and voice-transcription runs, duration, outcomes, and bounded tool counts. Per-account rate limits protect the shared free AI allowance. Push delivery and scheduled agent execution remain unavailable. Voice transcription and image understanding use Cloudflare Workers AI; raw image/audio files are not written to the Alpha D1 database.
-- The D1 database ID in `wrangler.jsonc` is intentionally a placeholder.
+- Registration is restricted to the first account until an owner-managed invitation flow exists. Failed sign-ins are rate-limited using a hash of the request IP; raw IP addresses are not stored. Password recovery is not yet implemented, so keep the first account credentials safe. The D1 database ID in `wrangler.jsonc` is intentionally a placeholder.
 - No production deployment has been made.
 
 ## Next engineering work
@@ -26,7 +26,7 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 3. Implement tool contracts, user approvals, bounded agent loops, skills review/install controls, and scheduled agent execution.
 4. Improve research with multi-source search, source metadata, and source-grounded evaluation.
 5. Add further input validation, abuse monitoring, and regression tests for cookie-authenticated mutations.
-6. Create a D1 database, apply the ordered migrations in `cloudflare/migrations/` (`0001_initial.sql` and `0002_agents_and_skills.sql`), and set its ID in `wrangler.jsonc`. `cloudflare/schema.sql` is the consolidated schema reference.
+6. Create a D1 database, apply the ordered migrations in `cloudflare/migrations/` (`0001_initial.sql`, `0002_agents_and_skills.sql`, and `0003_auth_attempt_limits.sql`), and set its ID in `wrangler.jsonc`. `cloudflare/schema.sql` is the consolidated schema reference.
 7. Run a production build and test all user journeys before connecting the production Cloudflare deployment.
 
 ## Local development and D1 setup
