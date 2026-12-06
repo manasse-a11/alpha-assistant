@@ -60,13 +60,20 @@ let pool: Pool | undefined;
 export function getDatabase() {
   const connectionString = process.env.SUPABASE_DB_URL || process.env.DATABASE_URL;
   if (!connectionString) throw new Error("Missing SUPABASE_DB_URL. Add the Supabase Postgres connection string in Vercel environment variables.");
-  if (!pool) pool = new Pool({
-    connectionString,
-    ssl: { rejectUnauthorized: false },
-    max: 3,
-    idleTimeoutMillis: 10_000,
-    connectionTimeoutMillis: 10_000,
-    allowExitOnIdle: true,
-  });
+  if (!pool) {
+    pool = new Pool({
+      connectionString,
+      ssl: { rejectUnauthorized: false },
+      max: 3,
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 10_000,
+      allowExitOnIdle: true,
+    });
+    // A background connection failure must be logged, not emitted as an
+    // unhandled EventEmitter error that can terminate the Vercel function.
+    pool.on("error", (error: Error) => {
+      console.error("[Alpha DB] Idle PostgreSQL client error:", error.message);
+    });
+  }
   return new SupabaseD1Adapter(pool);
 }
