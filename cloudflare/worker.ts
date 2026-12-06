@@ -134,6 +134,14 @@ async function handleApi(request: Request, env: Env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: "Sign in is required." }, 401);
 
+  if (request.method === "POST" && path === "/api/research") {
+    return json({ error: "Live web research is not connected in this Cloudflare build yet. Alpha will not invent page contents or pretend it fetched a source." }, 501);
+  }
+
+  if (request.method === "POST" && path === "/api/voice/transcribe") {
+    return json({ error: "Audio transcription is not connected in this Cloudflare build yet. Your recording was not processed or stored." }, 501);
+  }
+
   if (request.method === "GET" && path === "/api/chat/history") {
     const rows = await env.DB.prepare("SELECT id,role,content,created_at AS createdAt FROM chat_messages WHERE user_id=? ORDER BY created_at DESC LIMIT 80")
       .bind(user.id).all();
