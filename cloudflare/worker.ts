@@ -122,6 +122,86 @@ async function handleApi(request: Request, env: Env) {
     return json({ messages: (rows.results || []).reverse() });
   }
 
+  if (request.method === "GET" && path === "/api/tasks") {
+    const rows = await env.DB.prepare(
+      "SELECT id,title,done,priority,project,remind_at AS remindAt,created_at AS createdAt,updated_at AS updatedAt FROM tasks WHERE user_id=? ORDER BY done ASC, created_at DESC LIMIT 200"
+    ).bind(user.id).all<any>();
+    return json({ tasks: (rows.results || []).map((row: any) => ({ ...row, done: Boolean(row.done) })) });
+  }
+
+  if (request.method === "POST" && path === "/api/tasks") {
+    const body = await request.json().catch(() => null) as any;
+    const title = String(body?.title || "").trim();
+    const priority = ["low", "normal", "high", "urgent"].includes(body?.priority) ? body.priority : "normal";
+    const project = body?.project == null ? null : String(body.project).trim().slice(0, 120) || null;
+    const remindAt = Number.isFinite(body?.remindAt) ? Number(body.remindAt) : null;
+    if (!title || title.length > 240) return json({ error: "Task title must contain 1–240 characters." }, 400);
+    const id = crypto.randomUUID();
+    const now = Date.now();
+    await env.DB.prepare("INSERT INTO tasks (id,user_id,title,done,priority,project,remind_at,created_at,updated_at) VALUES (?,?,?,0,?,?,?,?,?)")
+      .bind(id, user.id, title, priority, project, remindAt, now, now).run();
+    return json({ task: { id, title, done: false, priority, project, remindAt, createdAt: now, updatedAt: now } }, 201);
+  }
+
+  const taskMatch = path.match(/^\\/api\\/tasks\\/([a-f0-9-]+)$/i);
+  if (taskMatch && request.method === "PATCH") {
+    const body = await request.json().catch(() => null) as any;
+    const fields: string[] = [];
+    const values: unknown[] = [];
+    if (typeof body?.title === "string") {
+      const title = body.title.trim();
+      if (!title || title.length > 240) return json({ error: "Task title must contain 1–240 characters." }, 400);
+      fields.push("title=?"); values.push(title);
+    }
+    if (typeof body?.done === "boolean") { fields.push("done=?"); values.push(body.done ? 1 : 0); }
+    if (["low", "normal", "high", "urgent"].includes(body?.priority)) { fields.push("priority=?"); values.push(body.priority); }
+    if (body && Object.prototype.hasOwnProperty.call(body, "project")) {
+      fields.push("project=?"); values.push(body.project == null ? null : String(body.project).trim().slice(0, 120) || null);
+    }
+    if (body && Object.prototype.hasOwnProperty.call(body, "remindAt")) {
+      fields.push("remind_at=?"); values.push(Number.isFinite(body.remindAt) ? Number(body.remindAt) : null);
+    }
+    if (!fields.length) return json({ error: "No valid task changes were provided." }, 400);
+    fields.push("updated_at=?"); values.push(Date.now(), taskMatch[1], user.id);
+    const result = await env.DB.prepare("UPDATE tasks SET " + fields.join(",") + " WHERE id=? AND user_id=?")
+      .bind(...values).run();
+    if (!result.meta.changes) return json({ error: "Task not found." }, 404);
+    return json({ ok: true });
+  }
+
+  if (taskMatch && request.method === "DELETE") {
+    const result = await env.DB.prepare("DELETE FROM tasks WHERE id=? AND user_id=?").bind(taskMatch[1], user.id).run();
+    return result.meta.changes ? json({ ok: true }) : json({ error: "Task not found." }, 404);
+  }
+
+  if (request.method === "GET" && path === "/api/memories") {
+    const query = (url.searchParams.get("q") || "").trim().slice(0, 160);
+    const rows = query
+      ? await env.DB.prepare("SELECT id,content,category,created_at AS createdAt FROM memories WHERE user_id=? AND content LIKE ? ESCAPE '\\\\' ORDER BY created_at DESC LIMIT 100")
+          .bind(user.id, "%" + query.replace(/[\\%_]/g, "\\\\  if (request.method === "POST" && path === "/api/chat") {") + "%").all()
+      : await env.DB.prepare("SELECT id,content,category,created_at AS createdAt FROM memories WHERE user_id=? ORDER BY created_at DESC LIMIT 100")
+          .bind(user.id).all();
+    return json({ memories: rows.results || [] });
+  }
+
+  if (request.method === "POST" && path === "/api/memories") {
+    const body = await request.json().catch(() => null) as any;
+    const content = String(body?.content || "").trim();
+    const category = String(body?.category || "general").trim().slice(0, 40) || "general";
+    if (!content || content.length > 4000) return json({ error: "Memory must contain 1–4,000 characters." }, 400);
+    const id = crypto.randomUUID();
+    const createdAt = Date.now();
+    await env.DB.prepare("INSERT INTO memories (id,user_id,content,category,created_at) VALUES (?,?,?,?,?)")
+      .bind(id, user.id, content, category, createdAt).run();
+    return json({ memory: { id, content, category, createdAt } }, 201);
+  }
+
+  const memoryMatch = path.match(/^\\/api\\/memories\\/([a-f0-9-]+)$/i);
+  if (memoryMatch && request.method === "DELETE") {
+    const result = await env.DB.prepare("DELETE FROM memories WHERE id=? AND user_id=?").bind(memoryMatch[1], user.id).run();
+    return result.meta.changes ? json({ ok: true }) : json({ error: "Memory not found." }, 404);
+  }
+
   if (request.method === "POST" && path === "/api/chat") {
     const body = await request.json().catch(() => null) as any;
     const message = String(body?.message || "").trim();
