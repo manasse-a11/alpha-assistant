@@ -1,20 +1,18 @@
 {
   "name": "alpha-assistant",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "dev:worker": "npx wrangler dev",
-    "db:apply:local": "npx wrangler d1 migrations apply alpha-db --local",
-    "db:apply:remote": "npx wrangler d1 migrations apply alpha-db --remote",
-    "deploy:worker": "npm run build && npx wrangler deploy",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run build"
   },
   "dependencies": {
+    "@vercel/node": "^5.5.20",
+    "pg": "^8.16.3",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -23,6 +21,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@types/pg": "^8.15.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.0",
@@ -30,7 +29,6 @@
     "postcss": "^8.4.0",
     "tailwindcss": "^3.4.0",
     "typescript": "^5.7.0",
-    "vite": "^8.0.0",
-    "wrangler": "^4.0.0"
+    "vite": "^8.0.0"
   }
 }

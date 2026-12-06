@@ -21,9 +21,9 @@ type Env = {
   ASSETS: { fetch(request: Request): Promise<Response> };
 };
 
-const MODEL = "@cf/zai-org/glm-4.7-flash";
-const VISION_MODEL = "@cf/moondream/moondream3.1-9B-A2B";
-const SPEECH_MODEL = "@cf/openai/whisper";
+const MODEL = "gemini-2.5-flash";
+const VISION_MODEL = "gemini-2.5-flash";
+const SPEECH_MODEL = "gemini-2.5-flash-audio";
 const SESSION_DAYS = 14;
 
 function validBase64(value: unknown, maxBytes: number) {
@@ -170,7 +170,7 @@ async function currentUser(request: Request, env: Env) {
   return row || null;
 }
 
-async function handleApi(request: Request, env: Env) {
+export async function handleApi(request: Request, env: Env) {
   const url = new URL(request.url);
   const path = url.pathname;
   if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
@@ -180,7 +180,7 @@ async function handleApi(request: Request, env: Env) {
       return json({ error: "Cross-origin requests are not allowed." }, 403);
     }
   }
-  if (request.method === "GET" && path === "/api/health") return json({ ok: true, service: "alpha-cloudflare" });
+  if (request.method === "GET" && path === "/api/health") { await env.DB.prepare("SELECT 1 AS ok").first(); return json({ ok: true, service: "alpha-vercel-supabase" }); }
 
   if (request.method === "POST" && path === "/api/auth/register") {
     const body = await request.json().catch(() => null) as any;
@@ -346,7 +346,7 @@ async function handleApi(request: Request, env: Env) {
     await env.DB.prepare("INSERT INTO agent_runs (id,user_id,agent_id,status,started_at,model_id,input_chars,tool_count) VALUES (?,?,?,?,?,?,?,?)")
       .bind(voiceRunId, user.id, "voice_transcription", "started", voiceStartedAt, SPEECH_MODEL, audio.data.length, 1).run();
     try {
-      const result = await env.AI.run(SPEECH_MODEL, { audio: audio.data });
+      const result = await env.AI.run(SPEECH_MODEL, { audio: audio.data, mimeType });
       const transcript = String(result?.text || "").trim();
       if (!transcript) throw new Error("No clear speech was detected in that recording.");
       const voiceFinishedAt = Date.now();
@@ -362,7 +362,7 @@ async function handleApi(request: Request, env: Env) {
       if (error instanceof Error && error.message === "No clear speech was detected in that recording.") {
         return json({ error: error.message }, 422);
       }
-      return json({ error: "Cloudflare speech recognition is temporarily unavailable or its free daily allowance has been reached. No paid service was used." }, 503);
+      return json({ error: "Speech recognition is temporarily unavailable or the configured AI free quota has been reached. No paid fallback is configured." }, 503);
     }
   }
 
@@ -660,7 +660,7 @@ async function handleApi(request: Request, env: Env) {
       const completedAt = Date.now();
       await env.DB.prepare("UPDATE agent_runs SET status='failed',finished_at=?,duration_ms=?,error_code='ai_unavailable' WHERE id=? AND user_id=?")
         .bind(completedAt, completedAt - runStartedAt, runId, user.id).run();
-      return json({ error: "Alpha's AI service is temporarily unavailable or the Cloudflare Workers AI free daily allowance has been reached. Your message was saved; no paid fallback was used." }, 503);
+      return json({ error: "Alpha's AI service is temporarily unavailable or the configured AI free quota has been reached. Your message was saved; no paid fallback is configured." }, 503);
     }
   }
 
