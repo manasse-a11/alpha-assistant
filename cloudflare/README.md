@@ -20,10 +20,10 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 
 ## Next engineering work
 
-1. Migrate the remaining routes used by `src/App.tsx` to D1 and Workers, including web research, voice transcription, push delivery and image understanding.
-2. Add rate limits, CSRF/origin validation, password-reset and account-recovery policy, and security tests before production.
+1. Migrate web research, voice transcription, push delivery and image understanding to Cloudflare services.
+2. Add rate limits, strengthen CSRF/origin validation, define password-reset and account-recovery policy, and add security tests before production.
 3. Implement tool contracts, user approvals, bounded agent loops, skills review/install controls, and scheduled agent execution.
-4. Migrate research and document analysis with reliable citations and safe file handling.
+4. Improve research and document analysis with reliable citations, safe file handling, and source-grounded evaluation.
 5. Add input validation, rate limits, CSRF protection for cookie-authenticated mutations, and security tests.
 6. Create a D1 database, apply `cloudflare/schema.sql` and `cloudflare/migrations/0002_agents_and_skills.sql`, and set its ID in `wrangler.jsonc`.
 7. Run a production build and test all user journeys before connecting the production Cloudflare deployment.
