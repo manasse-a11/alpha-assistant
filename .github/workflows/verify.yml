@@ -3,10 +3,10 @@ name: Verify Alpha
 on:
   push:
     branches:
-      - cloudflare-migration
+      - main
   pull_request:
     branches:
-      - cloudflare-migration
+      - main
 
 permissions:
   contents: read
