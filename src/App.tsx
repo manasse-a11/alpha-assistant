@@ -130,19 +130,22 @@ export default function App() {
         setAuthReady(true);
         if (current) {
           try {
-            const [history, saved, taskList] = await Promise.all([
+            const [history, saved, taskList, learning, actionQueue, notificationList] = await Promise.all([
               api.get('/api/chat/history'),
               api.get('/api/memories'),
               api.get('/api/tasks'),
+              api.get('/api/preferences'),
+              api.get('/api/approvals'),
+              api.get('/api/notifications'),
             ]);
             if (history.data.messages?.length) setMessages(history.data.messages);
             setMemories(saved.data.memories || []);
             setMissions(taskList.data.tasks || []);
+            setPreferences(learning.data.preferences || []);
+            setApprovals(actionQueue.data.approvals || []);
+            setNotificationItems(notificationList.data.notifications || []);
             setSettings(null);
-            setPreferences([]);
-            setApprovals([]);
             setDocuments([]);
-            setNotificationItems([]);
           } catch {
             setNotice(
               'Could not load your saved Alpha data. Please refresh or sign in again.'
@@ -199,12 +202,16 @@ export default function App() {
       const current = await auth.signIn(authEmail.trim(), authPassword, authName.trim(), authMode === 'register');
       setUser(current);
       setAuthReady(true);
-      const [history, saved, taskList] = await Promise.all([
+      const [history, saved, taskList, learning, actionQueue, notificationList] = await Promise.all([
         api.get('/api/chat/history'), api.get('/api/memories'), api.get('/api/tasks'),
+        api.get('/api/preferences'), api.get('/api/approvals'), api.get('/api/notifications'),
       ]);
       if (history.data.messages?.length) setMessages(history.data.messages);
       setMemories(saved.data.memories || []);
       setMissions(taskList.data.tasks || []);
+      setPreferences(learning.data.preferences || []);
+      setApprovals(actionQueue.data.approvals || []);
+      setNotificationItems(notificationList.data.notifications || []);
       setNotice(authMode === 'register' ? 'Your Alpha account is ready.' : 'Welcome back.');
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Sign-in failed. Please check your details.');
