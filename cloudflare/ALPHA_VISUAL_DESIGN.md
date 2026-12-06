@@ -96,3 +96,12 @@ Do not copy their code, visual assets, logos, or proprietary services. Do not ad
 - No mandatory external image assets. If an illustration is later added, use optimized SVG/WebP, provide alt text when informative, and lazy-load non-critical media.
 - Keep animations transform/opacity-based; avoid layout-thrashing animation.
 - Test at 360px, 390px, 768px, 1024px and 1440px.
+
+
+## Research and activity page illustrations
+
+- **Research Orb:** a 156 × 156px radial orbital glow, positioned 30px from the content's right edge and 28px from the top on desktop. On mobile use 92 × 92px, 10px from the right and 44px from the top. It is a low-contrast CSS illustration behind the research heading, never behind form text.
+- **Activity Radar:** a 156 × 156px glow plus a 104 × 104px dashed inner orbit, aligned to the top-right of the Activity page (30px/28px offsets). On mobile reduce these to 92 × 92px and 58 × 58px, with 10px/44px and 28px/62px offsets respectively.
+- **Activity Run Icon:** 38 × 38px desktop and 34 × 34px mobile, aligned to the left of each activity row. Keep the status label at the top-right on desktop; stack it below the agent name on narrow screens.
+- **Research History Row:** minimum 52px tall with a 14px vertical content inset; source title truncates to one line and timestamp stays muted.
+- All of these are CSS-only decorations; no stock art, external image dependency, fake live telemetry, or decorative motion that obscures the research content.
