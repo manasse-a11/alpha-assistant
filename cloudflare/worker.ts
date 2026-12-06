@@ -440,7 +440,7 @@ async function handleApi(request: Request, env: Env) {
         .bind(assistantMessageId, user.id, "assistant", reply, Date.now()).run();
       return json({ agent: { id: agent.id, label: agent.label }, message: { id: assistantMessageId, role: "assistant", content: reply, createdAt: Date.now() } });
     } catch (error) {
-      return json({ error: "Alpha's AI service is temporarily unavailable. Your message was saved; please try again later." }, 503);
+      return json({ error: "Alpha's AI service is temporarily unavailable or the Cloudflare Workers AI free daily allowance has been reached. Your message was saved; no paid fallback was used." }, 503);
     }
   }
 
