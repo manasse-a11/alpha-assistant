@@ -35,10 +35,10 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 2. Create a D1 database named `alpha-db` in the Cloudflare dashboard, using the Free plan.
 3. Copy its database ID into `wrangler.jsonc`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
 4. Apply the ordered migrations with `npm run db:apply:remote` after authenticating Wrangler to the same Cloudflare account.
-5. Build locally with `npm run build`; use `npm run dev:worker` for local Worker development.
+5. Run `npm run check` to type-check the frontend and build it; use `npm run dev:worker` for local Worker development.
 6. Deploy only after the production D1 migrations, Worker bindings, and end-to-end checks are complete: `npm run deploy:worker`.
 
-The D1 migration directory starts with `0001_initial.sql` and then applies `0002_agents_and_skills.sql`. The deploy script is provided for later use; no deployment has been triggered from this branch.
+The D1 migration directory starts with `0001_initial.sql` and then applies `0002_agents_and_skills.sql`. The deploy script is provided for later use; no deployment has been triggered from this branch. The manual test matrix in `tests/tests.json` has been revised to distinguish supported workflows from unavailable integrations.
 
 ## Free-tier policy
 
