@@ -1213,10 +1213,10 @@ export default function App() {
               <section className="settings-panel">
                 <span className="section-kicker">MODEL STRATEGY</span>
                 <h2>Hybrid intelligence</h2>
-                <p>Everyday requests use Groq for speed when its private API key is configured. Complex analysis and multi-step reasoning route to AppDeploy AI in deep-thinking mode.</p>
+                <p>Everyday requests currently use Cloudflare Workers AI. Additional model providers and advanced reasoning routes can be added later without exposing provider keys to the browser.</p>
                 <span className={settings?.groqConfigured ? 'integration-state' : 'integration-state pending'}>{settings?.groqConfigured ? 'GROQ KEY CONFIGURED' : 'GROQ KEY NOT CONFIGURED · MANAGED AI FALLBACK ACTIVE'}</span>
-                <div className="model-line"><span>Fast lane</span><strong>{settings?.fastModel || 'Groq Llama 3.3 70B'}</strong></div>
-                <div className="model-line"><span>Reasoning lane</span><strong>{settings?.reasoningModel || 'AppDeploy AI · DEEP'}</strong></div>
+                <div className="model-line"><span>Fast lane</span><strong>{settings?.fastModel || 'Cloudflare Workers AI'}</strong></div>
+                <div className="model-line"><span>Reasoning lane</span><strong>{settings?.reasoningModel || 'GLM-4.7 Flash'}</strong></div>
               </section>
               <section className="settings-panel">
                 <span className="section-kicker">AUTONOMY POLICY</span>
@@ -1233,7 +1233,7 @@ export default function App() {
               <div className="section-line"><span>ACTION APPROVAL QUEUE</span><span>{approvals.filter(item => item.status === 'pending').length} PENDING</span></div>
               {approvals.length === 0 ? <div className="empty">No action requests. When Alpha proposes an action, it will appear here before anything can proceed.</div> : approvals.map(item => <article className="review-row" key={item.id}><div><strong>{item.title}</strong><p>{item.details}</p><span className="memory-tag">{item.status.toUpperCase()}</span></div>{item.status === 'pending' && <div className="review-actions"><button className="primary" onClick={() => decideApproval(item.id, 'approve')}>Approve</button><button className="quiet-button" onClick={() => decideApproval(item.id, 'reject')}>Reject</button></div>}</article>)}
             </section>
-            <p className="tiny">Provider keys stay on Alpha’s backend and are never sent to the browser. You can revoke or replace them in AppDeploy secret settings.</p>
+            <p className="tiny">Provider keys stay on Alpha’s backend and are never sent to the browser. Provider secrets, if added later, will be stored as Cloudflare Worker secrets.</p>
           </div>
         )}
         {tab === 'access' && (
