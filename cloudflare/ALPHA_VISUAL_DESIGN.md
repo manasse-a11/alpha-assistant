@@ -82,11 +82,11 @@ Manrope is used for interface and body text; DM Mono is reserved for technical l
 - Graceful fallbacks for unavailable providers, with a clear explanation instead of a fake success state.
 
 ## Reference inspiration and originality
-- `affaan-m/JARVIS`: dense mission-centre layout, status timeline, component handoff discipline and staged animation.
-- `llm-guy/jarvis`: wake-word, voice loop and explicit tool calling.
-- `hectorg2211/jarvis`: configurable sound activation and spoken welcome concept.
-- `code-a2z/jarvis`: role-aware capabilities and automation categories.
-- `Gladiator07/JARVIS`: modular daily utilities such as notes, calculations, weather, calendar and web search.
+- [affaan-m/JARVIS](https://github.com/affaan-m/JARVIS): dense mission-centre layout, status timeline, component handoff discipline and staged animation.
+- [llm-guy/jarvis](https://github.com/llm-guy/jarvis): wake-word, voice loop and explicit tool calling.
+- [hectorg2211/jarvis](https://github.com/hectorg2211/jarvis): configurable sound activation and spoken welcome concept.
+- [code-a2z/jarvis](https://github.com/code-a2z/jarvis): role-aware capabilities and automation categories.
+- [Gladiator07/JARVIS](https://github.com/Gladiator07/JARVIS): modular daily utilities such as notes, calculations, weather, calendar and web search.
 
 Do not copy their code, visual assets, logos, or proprietary services. Do not adopt face-identification/people-surveillance features from unrelated JARVIS concepts. Alpha is a user-controlled personal assistant.
 
