@@ -1,6 +1,6 @@
 -- Alpha Postgres schema for Supabase. Timestamps remain Unix milliseconds.
 create table if not exists public.users (
- id text primary key, email text not null unique, name text, password_hash text not null, created_at bigint not null
+ id text primary key, email text not null unique, name text, password_hash text, created_at bigint not null
 );
 create table if not exists public.sessions (
  id_hash text primary key, user_id text not null references public.users(id) on delete cascade,
@@ -104,3 +104,6 @@ alter table public.agent_schedules enable row level security;
 alter table public.agent_run_events enable row level security;
 alter table public.installed_skills enable row level security;
 alter table public.auth_attempts enable row level security;
+
+-- Permit Google-authenticated users to have no local password.
+alter table public.users alter column password_hash drop not null;
