@@ -204,6 +204,7 @@ async function handleApi(request: Request, env: Env) {
 
   if (request.method === "POST" && path === "/api/chat") {
     const body = await request.json().catch(() => null) as any;
+    if (body?.image) return json({ error: "Image understanding is not connected in this Cloudflare build yet. Text chat is available; image support is being migrated separately." }, 501);
     const message = String(body?.message || "").trim();
     if (!message || message.length > 12000) return json({ error: "Message must contain 1–12,000 characters." }, 400);
     const history = await env.DB.prepare("SELECT role,content FROM chat_messages WHERE user_id=? ORDER BY created_at DESC LIMIT 12")
