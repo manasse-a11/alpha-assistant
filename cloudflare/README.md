@@ -6,21 +6,21 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 
 - Original application files are preserved on `main`.
 - This branch contains the first Cloudflare Worker, D1 schema, and Workers configuration.
-- Worker endpoints currently include health check, email/password registration and login, logout/session restore, chat history, and AI chat.
+- Worker endpoints currently include health check, email/password registration and login, logout/session restore, chat history, AI chat, and user-scoped task and memory CRUD/search.
 - An initial agent registry now classifies chat requests into Alpha Chat, Deep Research, Mission Agent, Document Analyst, Memory Curator, Monitor, Morning Briefing, and Code Assistant.
 - A reviewed starter skills catalog and D1 tables for agent runs, schedules, run events, and approved skills have been added.
 - The OpenJarvis adaptation blueprint maps its main ideas into Alpha's own product and phased delivery plan.
 - Alpha's original colours are retained: background `#050b13`, panel `#091a2a`, text `#dcecf7`, cyan `#45d8ff`, blue `#168cff`, and border `rgba(77, 166, 220, .19)`.
 - The original React app still imports `@appdeploy/client`; it is **not yet Cloudflare-ready**.
 - The agent registry currently selects an agent and provides its instruction profile. The corresponding tools, schedules, skills execution, and full multi-step agent loop are not yet connected.
-- Most original API routes are not migrated yet: tasks, memories, documents, notifications, preferences, approvals, research, voice transcription, and push notifications.
+- Tasks now support list/create/update/delete, and memories support list/search/create/delete. The React app still cannot use these routes until its `@appdeploy/client` calls are replaced. Other original routes remain unmigrated: documents, notifications, preferences, approvals, research, voice transcription, and push notifications.
 - The D1 database ID in `wrangler.jsonc` is intentionally a placeholder.
 - No production deployment has been made.
 
 ## Next engineering work
 
-1. Replace the AppDeploy frontend client with a same-origin fetch client and a first-party sign-in/sign-up UI.
-2. Migrate every route used by `src/App.tsx` to D1 and Workers.
+1. Replace the AppDeploy frontend client with a same-origin fetch client and a first-party sign-in/sign-up UI, then connect the existing task and memory screens to the new endpoints.
+2. Migrate the remaining routes used by `src/App.tsx` to D1 and Workers.
 3. Implement tool contracts, user approvals, bounded agent loops, skills review/install controls, and scheduled agent execution.
 4. Migrate research and document analysis with reliable citations and safe file handling.
 5. Add input validation, rate limits, CSRF protection for cookie-authenticated mutations, and security tests.
