@@ -1,22 +1,24 @@
 [
   {
-    "name": "Account registration, login and private chat",
+    "name": "Account registration, login, text and image chat",
     "status": "ready_for_manual_testing",
     "viewport": "mobile and desktop",
     "covers": [
       "email/password registration",
       "login and logout",
-      "authenticated chat",
+      "authenticated text chat",
+      "selected-image Q&A",
       "chat history persistence",
       "same-origin API requests"
     ],
     "steps": [
       "Create a new Alpha account",
       "Send a short text question",
-      "Refresh the page and verify chat history is restored",
+      "Attach a selected JPG, PNG or WebP image and ask a question about it",
+      "Refresh the page and verify text and assistant responses are restored",
       "Sign out and sign back in"
     ],
-    "expected": "The account can authenticate and text conversation history persists for the same user. Image understanding is not part of this test."
+    "expected": "Text and image-assisted conversations persist for the signed-in user. Raw image bytes are processed by Workers AI and are not written to D1."
   },
   {
     "name": "Missions and personal memory",
@@ -40,25 +42,46 @@
     "expected": "Task and memory changes persist for the signed-in account. Reminder timestamps may be stored, but scheduled reminder delivery is not implemented yet."
   },
   {
-    "name": "Text document analysis and action items",
+    "name": "Text and image document analysis",
     "status": "ready_for_manual_testing",
     "viewport": "mobile and desktop",
     "covers": [
       "PDF text extraction",
       "DOCX text extraction",
       "XLSX and CSV extraction",
-      "text analysis",
+      "image document understanding",
       "private document history",
       "document action item to mission conversion"
     ],
     "steps": [
-      "Upload a small text or PDF document",
-      "Analyze and save the report",
-      "Reopen the report from document history",
-      "Add one action item to Missions",
-      "Refresh and verify both report and mission"
+      "Upload a small PDF or Word document and analyze it",
+      "Upload a JPG or PNG document image and analyze it",
+      "Reopen each report from document history",
+      "Add one extracted action item to Missions when available",
+      "Refresh and verify saved reports and missions"
     ],
-    "expected": "Text-based document reports persist and selected action items become missions. Image-only documents are not supported yet."
+    "expected": "Text-based and image-based document reports persist. Image understanding uses Cloudflare Workers AI; raw image bytes are not written to D1."
+  },
+  {
+    "name": "Voice transcription and device permissions",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile",
+    "covers": [
+      "user-started voice recording",
+      "selected audio clip transcription",
+      "Whisper transcription",
+      "screen sharing",
+      "single-frame screen analysis",
+      "foreground wake phrase limitations"
+    ],
+    "steps": [
+      "Open Device access",
+      "Record a short voice note and review the transcript in the composer",
+      "Choose an audio clip under 2 MB and verify its transcript",
+      "If supported, start screen sharing, inspect a frame, and stop sharing",
+      "Review microphone and wake phrase controls"
+    ],
+    "expected": "Voice input requires an explicit user action and transcripts are returned for review before sending. Screen capture is user initiated. Raw audio/image data is not stored in Alpha's D1 database."
   },
   {
     "name": "Notifications and approval controls",
@@ -80,37 +103,18 @@
     "expected": "Inbox and decisions are scoped to the signed-in user. Empty lists are valid; approvals record a decision but do not execute external actions."
   },
   {
-    "name": "Explicit device permission disclosure",
-    "status": "partial",
-    "viewport": "mobile",
-    "covers": [
-      "user-initiated screen sharing",
-      "screen share stop control",
-      "microphone permission disclosure",
-      "foreground wake phrase limitations"
-    ],
-    "steps": [
-      "Open Device access",
-      "If supported, start screen sharing and stop it",
-      "Review the microphone and wake phrase disclosure"
-    ],
-    "expected": "Screen sharing is browser-controlled and can be stopped. Sending a frame for AI analysis, audio transcription, and image understanding are not connected yet."
-  },
-  {
     "name": "Known unavailable integrations",
     "status": "expected_unavailable",
     "viewport": "mobile and desktop",
     "covers": [
       "live web research",
-      "audio transcription",
-      "image understanding",
       "push notification delivery",
       "scheduled agent execution"
     ],
     "steps": [
       "Open Web research and inspect its unavailable state",
-      "Inspect the voice, image and notification capability labels"
+      "Inspect the notification capability and agent schedule status"
     ],
-    "expected": "Unavailable features clearly explain their status and never display a fake successful result. Research and transcription endpoints return explicit 501 responses."
+    "expected": "Unavailable features clearly explain their status and never display a fake successful result. No paid fallback is invoked when a Workers AI free quota is exhausted."
   }
 ]
