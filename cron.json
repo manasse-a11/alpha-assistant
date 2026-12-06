@@ -1,0 +1,8 @@
+[
+  {
+    "name": "alpha-due-reminders",
+    "cron": "*/5 * * * *",
+    "handler": "dueReminderHandler",
+    "timezone": "Africa/Kigali"
+  }
+]
