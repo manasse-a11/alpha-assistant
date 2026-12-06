@@ -1,43 +1,116 @@
 [
   {
-    "name": "Private chat, image understanding and hybrid routing",
-    "sanity": true,
-    "viewport": "mobile",
-    "covers": ["authentication", "private chat", "hybrid AI response", "conversation persistence", "image recognition", "user-selected image uploads", "approval-first policy"],
-    "description": "Verifies Alpha's authenticated core conversation and image workflow.",
-    "steps": ["Sign in to Alpha", "Send a short question", "Attach a selected image and ask Alpha to describe it", "Refresh the page"],
-    "expected": "The response uses the selected image, chat history persists, and Alpha does not claim ungranted device access."
+    "name": "Account registration, login and private chat",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "email/password registration",
+      "login and logout",
+      "authenticated chat",
+      "chat history persistence",
+      "same-origin API requests"
+    ],
+    "steps": [
+      "Create a new Alpha account",
+      "Send a short text question",
+      "Refresh the page and verify chat history is restored",
+      "Sign out and sign back in"
+    ],
+    "expected": "The account can authenticate and text conversation history persists for the same user. Image understanding is not part of this test."
   },
   {
-    "name": "Manage missions, priorities and reminders",
-    "viewport": "mobile",
-    "covers": ["mission creation", "mission editing", "priority and project labels", "active and completed filters", "scheduled reminder persistence", "five-minute reminder cron", "mission completion and deletion"],
-    "description": "Verifies mission management and scheduled reminders.",
-    "steps": ["Create a mission with a future reminder, High priority and a project label", "Edit its title and priority", "Filter active missions", "Complete and delete a test mission"],
-    "expected": "Mission details persist and due reminders create an Alpha notification."
+    "name": "Missions and personal memory",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "mission creation",
+      "mission editing",
+      "priority and project labels",
+      "active and completed filters",
+      "mission completion and deletion",
+      "memory create/search/delete"
+    ],
+    "steps": [
+      "Create a mission with a title, priority and project",
+      "Edit its title and priority",
+      "Complete and delete a test mission",
+      "Save a personal memory and search for a unique phrase",
+      "Delete the test memory"
+    ],
+    "expected": "Task and memory changes persist for the signed-in account. Reminder timestamps may be stored, but scheduled reminder delivery is not implemented yet."
   },
   {
-    "name": "Analyze, search and convert document action items",
-    "viewport": "mobile",
-    "covers": ["PDF text extraction", "DOCX text extraction", "XLSX and XLS sheet extraction", "text and image document analysis", "structured AI extraction", "private document history", "document library search", "document action item to mission conversion"],
-    "description": "Verifies supported document formats are extracted, analyzed, searchable and convertible into missions.",
-    "steps": ["Upload a small text or PDF brief", "Analyze and save the report", "Search the document library for a phrase in its title or summary", "Add one extracted action item to Missions", "Refresh and reopen the saved report"],
-    "expected": "The report is searchable and persists, and the selected action item appears as a mission."
+    "name": "Text document analysis and action items",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "PDF text extraction",
+      "DOCX text extraction",
+      "XLSX and CSV extraction",
+      "text analysis",
+      "private document history",
+      "document action item to mission conversion"
+    ],
+    "steps": [
+      "Upload a small text or PDF document",
+      "Analyze and save the report",
+      "Reopen the report from document history",
+      "Add one action item to Missions",
+      "Refresh and verify both report and mission"
+    ],
+    "expected": "Text-based document reports persist and selected action items become missions. Image-only documents are not supported yet."
   },
   {
-    "name": "Explicit device permissions and audio transcription",
-    "viewport": "mobile",
-    "covers": ["user-initiated screen sharing", "screen share stop control", "single-frame screen inspection", "selected audio clip transcription", "permission capability disclosure", "no cross-app media access claims"],
-    "description": "Verifies screen capture starts only from a user click and audio analysis uses a user-selected clip.",
-    "steps": ["Open Device access", "Press Share screen and approve a browser source if supported", "Inspect a current frame and verify it is queued in chat", "Stop sharing", "Choose a supported audio clip under 2 MB"],
-    "expected": "The browser permission prompt controls screen access, the user can stop the stream, and selected audio is transcribed for review without claiming access to other apps."
+    "name": "Notifications and approval controls",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "notification inbox",
+      "mark notification read",
+      "learning suggestion approval/rejection",
+      "approval request decision",
+      "approval does not execute an external action"
+    ],
+    "steps": [
+      "Open Notifications and verify the inbox loads",
+      "If a test notification exists, mark it read",
+      "Review a pending learning suggestion if present",
+      "Review an approval request if present"
+    ],
+    "expected": "Inbox and decisions are scoped to the signed-in user. Empty lists are valid; approvals record a decision but do not execute external actions."
   },
   {
-    "name": "Voice, notifications, memory and approval controls",
+    "name": "Explicit device permission disclosure",
+    "status": "partial",
     "viewport": "mobile",
-    "covers": ["microphone permission", "voice transcription", "speech playback", "wake phrase foreground limitation", "notification inbox and read state", "user-controlled memory", "approval queue and non-execution"],
-    "description": "Verifies voice and user-governed personal data features remain available.",
-    "steps": ["Record and transcribe a short voice note", "Listen to an Alpha reply", "Open Notifications and mark an alert read", "Save and search a memory", "Review a pending approval"],
-    "expected": "Voice, notification and memory workflows function, and an approval decision is recorded without falsely executing an external action."
+    "covers": [
+      "user-initiated screen sharing",
+      "screen share stop control",
+      "microphone permission disclosure",
+      "foreground wake phrase limitations"
+    ],
+    "steps": [
+      "Open Device access",
+      "If supported, start screen sharing and stop it",
+      "Review the microphone and wake phrase disclosure"
+    ],
+    "expected": "Screen sharing is browser-controlled and can be stopped. Sending a frame for AI analysis, audio transcription, and image understanding are not connected yet."
+  },
+  {
+    "name": "Known unavailable integrations",
+    "status": "expected_unavailable",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "live web research",
+      "audio transcription",
+      "image understanding",
+      "push notification delivery",
+      "scheduled agent execution"
+    ],
+    "steps": [
+      "Open Web research and inspect its unavailable state",
+      "Inspect the voice, image and notification capability labels"
+    ],
+    "expected": "Unavailable features clearly explain their status and never display a fake successful result. Research and transcription endpoints return explicit 501 responses."
   }
 ]
