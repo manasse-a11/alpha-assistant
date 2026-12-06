@@ -229,9 +229,10 @@ export default function App() {
       const current = await auth.signIn(authEmail.trim(), authPassword, authName.trim(), authMode === 'register');
       setUser(current);
       setAuthReady(true);
-      const [history, saved, taskList, learning, actionQueue, notificationList, docList] = await Promise.all([
+      const [history, saved, taskList, learning, actionQueue, notificationList, docList, activity, researchList] = await Promise.all([
         api.get('/api/chat/history'), api.get('/api/memories'), api.get('/api/tasks'),
         api.get('/api/preferences'), api.get('/api/approvals'), api.get('/api/notifications'), api.get('/api/documents'),
+        api.get('/api/agents/activity'), api.get('/api/research/history'),
       ]);
       if (history.data.messages?.length) setMessages(history.data.messages);
       setMemories(saved.data.memories || []);
@@ -239,6 +240,10 @@ export default function App() {
       setPreferences(learning.data.preferences || []);
       setApprovals(actionQueue.data.approvals || []);
       setNotificationItems(notificationList.data.notifications || []);
+      setDocuments(docList.data.documents || []);
+      setAgentRuns(activity.data.runs || []);
+      setAgentEvents(activity.data.events || []);
+      setResearchHistory(researchList.data.research || []);
       setNotice(authMode === 'register' ? 'Your Alpha account is ready.' : 'Welcome back.');
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Sign-in failed. Please check your details.');
@@ -1111,7 +1116,7 @@ export default function App() {
             </section>
             <div className="section-line"><span>YOUR NOTIFICATION INBOX</span><span>{notificationItems.filter(item => !item.readAt).length} UNREAD</span></div>
             {notificationItems.length === 0 ? <div className="empty">No notifications yet. New missions, completed document analyses and action requests will appear here.</div> : notificationItems.map(item => <article className="review-row" key={item.id}><div><strong>{item.title}</strong><p>{item.body}</p><span className="memory-tag">{item.readAt ? 'READ' : 'UNREAD'} · {new Date(item.createdAt).toLocaleString()}</span></div>{!item.readAt && <div className="review-actions"><button className="quiet-button" onClick={() => markNotificationRead(item.id)}>Mark read</button></div>}</article>)}
-            <button className="quiet-button" onClick={announceUnreadNotifications}>Read up to three unread notifications aloud</button>
+            <button className="quiet-button" onClick={() => { void announceUnreadNotifications(); }}>Read up to three unread notifications aloud</button>
           </div>
         )}
         {tab === 'memory' && (
