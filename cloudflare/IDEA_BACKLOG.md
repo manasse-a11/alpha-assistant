@@ -2,6 +2,15 @@
 
 This is an original product backlog informed by the five JARVIS repositories supplied by the owner. It is not a code port or a promise that integrations already work.
 
+## Implemented foundations on the Cloudflare branch
+
+- **Source research — basic implementation:** Alpha can fetch one public HTTPS HTML page, reject local/direct-IP destinations and unsafe redirects, summarize the extracted text, and save the source and brief to private research history. Multi-source search and richer citations remain future work.
+- **Activity timeline — basic implementation:** The Activity tab shows actual chat, research, document-analysis and voice-transcription runs, outcomes, durations, and recorded event summaries. It does not claim that autonomous background agents are running.
+- **Voice — basic implementation:** Users can explicitly record or select audio for Whisper transcription. Raw audio is not stored in D1. Always-on wake listening and background speech are not supported.
+- **Image understanding — basic implementation:** Selected images and screenshots can be analyzed with Moondream; raw image bytes are not stored in D1.
+- **Mission reminders — basic implementation:** A five-minute Cloudflare Cron Trigger writes due reminders into the private notification inbox. The open app polls that inbox every 60 seconds; push delivery remains unavailable.
+- **Document analysis — basic implementation:** Text and selected image documents can be analyzed, saved, searched and converted into missions.
+
 ## High-value ideas for Alpha
 
 ### 1. Command palette
@@ -10,7 +19,7 @@ A keyboard- and touch-friendly universal action panel. Search conversations, cre
 - Mobile: full-width bottom sheet with 16px side gutters and 80vh max-height.
 - Illustration: small 32px cyan command glyph at the left of each action; no large hero image.
 
-### 2. Activity timeline
+### 2. Activity timeline — basic version implemented
 A chronological stream for agent work and user-approved actions.
 - Statuses: queued, working, needs approval, completed, paused, failed.
 - Desktop: 300px right rail only when the user opens it; never squeeze the conversation by default.
@@ -18,7 +27,7 @@ A chronological stream for agent work and user-approved actions.
 - Each event card: 12px status dot, 11px timestamp, 13px title, optional 12px detail; newest event enters with a 180ms fade/slide.
 - Show real task state only; never animate fake progress.
 
-### 3. Voice companion
+### 3. Voice companion — transcription implemented; richer companion remains future work
 Build on the wake-phrase and TTS ideas, but privacy-first:
 - Microphone is off until the user explicitly enables it.
 - Persistent, visible listening state with a 44px stop target.
@@ -75,9 +84,9 @@ If Alpha ever supports family or team workspaces, introduce Owner, Trusted Membe
 - No decorative status lights that report a service as online when it is not configured.
 
 ## Delivery order
-1. Finish and test the Cloudflare account, task, memory and chat paths.
-2. Make unavailable research, image and voice features accurately labelled.
+1. Finish the Cloudflare D1 setup, build verification, and end-to-end tests.
+2. Add multi-source research and reliable source citations.
 3. Add local deterministic utilities and a command palette.
-4. Add the real activity timeline and approval ledger.
-5. Add voice only after its backend and privacy controls are tested.
+4. Expand the activity timeline with user-approved action outcomes and richer filters.
+5. Complete the approval ledger and safe tool contracts before enabling side-effecting agents.
 6. Add optional integrations only if the free-tier budget and user approval allow them.
