@@ -166,7 +166,10 @@ async function handleApi(request: Request, env: Env) {
     const result = await env.DB.prepare("UPDATE tasks SET " + fields.join(",") + " WHERE id=? AND user_id=?")
       .bind(...values).run();
     if (!result.meta.changes) return json({ error: "Task not found." }, 404);
-    return json({ ok: true });
+    const updated = await env.DB.prepare(
+      "SELECT id,title,done,priority,project,remind_at AS remindAt,created_at AS createdAt,updated_at AS updatedAt FROM tasks WHERE id=? AND user_id=?"
+    ).bind(taskMatch[1], user.id).first<any>();
+    return json({ task: updated ? { ...updated, done: Boolean(updated.done) } : null });
   }
 
   if (taskMatch && request.method === "DELETE") {
