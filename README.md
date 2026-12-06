@@ -13,7 +13,7 @@ This branch is the Cloudflare-first version of Alpha. The original AppDeploy sou
 - Mission reminders delivered to the in-app inbox by a five-minute Cron Trigger.
 - Responsive Alpha visual system and CSS illustrations.
 
-**Not deployed.** The D1 database ID is still a placeholder. Existing AppDeploy user accounts and data have not been imported. Push notifications, multi-source search, password recovery and autonomous scheduled agents are not yet available.
+**Deployment status:** Cloudflare dashboard access and the live `workers.dev` hostname are not available to this repository check, so the public deployment and its runtime health have not been independently verified. The Worker configuration names the service `alpha-assistant` and contains a D1 database ID. Existing AppDeploy user accounts and data have not been imported. Push notifications, multi-source search, password recovery and autonomous scheduled agents are not yet available.
 
 ## Free-only policy
 
