@@ -1,4 +1,4 @@
-import { selectAgent, buildAgentSystemPrompt } from "./agents";
+import { selectAgent, buildAgentSystemPrompt } from "./agents.js";
 
 interface AlphaD1Result<T = unknown> {
   results?: T[];
