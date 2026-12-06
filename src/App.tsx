@@ -854,7 +854,7 @@ export default function App() {
           </div>
         </div>
         <div className={'status ' + systemHealth} aria-live="polite">
-          <i /> {systemHealth === 'checking' ? 'CHECKING SYSTEM' : systemHealth === 'online' ? 'SYSTEM ONLINE' : 'SYSTEM OFFLINE'} <span>v1.0</span>
+          <i /> {systemHealth === 'checking' ? 'CHECKING API' : systemHealth === 'online' ? 'WORKER ONLINE' : 'WORKER OFFLINE'} <span>v1.0</span>
         </div>
         <nav>
           <button
