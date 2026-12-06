@@ -22,11 +22,11 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 ## Next engineering work
 
 1. Add web search across multiple sources and extract more robust article content while preserving the existing URL safety boundary.
-2. Add rate limits, strengthen CSRF/origin validation, define password-reset and account-recovery policy, and add security tests before production.
+2. Add stronger CSRF protection, password-reset and account-recovery policy, and security tests before production.
 3. Implement tool contracts, user approvals, bounded agent loops, skills review/install controls, and scheduled agent execution.
 4. Improve research with multi-source search, source metadata, and source-grounded evaluation.
-5. Add input validation, rate limits, CSRF protection for cookie-authenticated mutations, and security tests.
-6. Create a D1 database, apply `cloudflare/schema.sql` and `cloudflare/migrations/0002_agents_and_skills.sql`, and set its ID in `wrangler.jsonc`.
+5. Add further input validation, abuse monitoring, and regression tests for cookie-authenticated mutations.
+6. Create a D1 database, apply the ordered migrations in `cloudflare/migrations/` (`0001_initial.sql` and `0002_agents_and_skills.sql`), and set its ID in `wrangler.jsonc`. `cloudflare/schema.sql` is the consolidated schema reference.
 7. Run a production build and test all user journeys before connecting the production Cloudflare deployment.
 
 ## Local development and D1 setup
