@@ -57,6 +57,10 @@ async function currentUser(request: Request, env: Env) {
 async function handleApi(request: Request, env: Env) {
   const url = new URL(request.url);
   const path = url.pathname;
+  if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    const origin = request.headers.get("origin");
+    if (origin && origin !== url.origin) return json({ error: "Cross-origin requests are not allowed." }, 403);
+  }
   if (request.method === "GET" && path === "/api/health") return json({ ok: true, service: "alpha-cloudflare" });
 
   if (request.method === "POST" && path === "/api/auth/register") {
