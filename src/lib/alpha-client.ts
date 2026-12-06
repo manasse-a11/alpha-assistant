@@ -81,7 +81,34 @@ export const image = {
 };
 
 export const notifications = {
-  onMessage(_callback: (payload: any) => void) { return () => undefined; },
+  onMessage(callback: (payload: any) => void) {
+    let active = true;
+    let polling = false;
+    let initialized = false;
+    let knownIds = new Set<string>();
+    const poll = async () => {
+      if (!active || polling) return;
+      polling = true;
+      try {
+        const result = await request<{ notifications: Array<{ id: string; title: string; body: string }> }>("/api/notifications");
+        const items = result.data.notifications || [];
+        if (initialized) {
+          for (const item of items) {
+            if (!knownIds.has(item.id)) callback({ notification: item });
+          }
+        }
+        knownIds = new Set(items.map(item => item.id));
+        initialized = true;
+      } catch {
+        // The inbox remains available when the browser reconnects.
+      } finally {
+        polling = false;
+      }
+    };
+    void poll();
+    const timer = window.setInterval(() => { void poll(); }, 60_000);
+    return () => { active = false; window.clearInterval(timer); };
+  },
   async getEnvironment() { return { isSupported: false, platform: "browser" }; },
   async getEnableGuidance() {
     return { message: "Browser push notifications are not connected in the Cloudflare version yet.", steps: ["Your account inbox will be available after notifications are migrated."] };
