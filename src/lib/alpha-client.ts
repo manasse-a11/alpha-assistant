@@ -42,6 +42,10 @@ export const auth = {
     });
     return result.data.user;
   },
+  async googleSignIn(credential: string) {
+    const result = await request<{ user: AlphaUser }>("/api/auth/google", "POST", { credential });
+    return result.data.user;
+  },
   async signOut() {
     await request("/api/auth/logout", "POST", {});
   },
