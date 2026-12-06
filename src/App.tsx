@@ -808,11 +808,12 @@ export default function App() {
           <input className="auth-field" type="email" value={authEmail} onChange={event => setAuthEmail(event.target.value)} placeholder="Email address" autoComplete="email" />
           <input className="auth-field" type="password" value={authPassword} onChange={event => setAuthPassword(event.target.value)} placeholder="Password (at least 10 characters)" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} />
           <button className="primary wide" onClick={signIn} disabled={authBusy || !authEmail.trim() || authPassword.length < (authMode === 'register' ? 10 : 1)}>
-            {authBusy ? 'Connecting…' : authMode === 'register' ? 'Create Alpha account' : 'Sign in to Alpha'} <span>↗</span>
+            {authBusy ? 'Connecting…' : authMode === 'register' ? 'Create first Alpha account' : 'Sign in to Alpha'} <span>↗</span>
           </button>
           <button className="quiet-button auth-switch" onClick={() => { setAuthMode(mode => mode === 'login' ? 'register' : 'login'); setNotice(''); }}>
-            {authMode === 'login' ? 'New to Alpha? Create an account' : 'Already have an account? Sign in'}
+            {authMode === 'login' ? 'First setup? Create the first account' : 'Already have an account? Sign in'}
           </button>
+          <p className="tiny">Alpha is currently private to its first account. Password recovery is not available yet, so keep your sign-in details safe.</p>
           <p className="tiny">
             Your conversations and memories are private to your Alpha account. Passwords are securely hashed on the server.
           </p>
