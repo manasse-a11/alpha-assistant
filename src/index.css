@@ -434,3 +434,8 @@ p { line-height: 1.65; }
 .activity-event { display: grid; gap: 3px; margin-top: 10px; padding: 8px 10px; border-left: 1px solid rgba(69,216,255,.35); background: rgba(69,216,255,.035); }
 .activity-event span { color: var(--cyan); font: 9px 'DM Mono',monospace; text-transform: uppercase; letter-spacing: .06em; }
 .activity-event small { color: var(--muted); font-size: 10px; }
+
+.status.offline { color: var(--danger); }
+.status.offline i { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+.status.checking { color: var(--warning); }
+.status.checking i { background: var(--warning); box-shadow: 0 0 10px var(--warning); }
