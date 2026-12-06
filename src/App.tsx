@@ -205,6 +205,36 @@ export default function App() {
     });
   }, [user]);
 
+
+  useEffect(() => {
+    if (!authReady || user) return;
+    const w = window as any;
+    const renderGoogleButton = () => {
+      if (!w.google?.accounts?.id) return;
+      w.google.accounts.id.initialize({
+        client_id: "1022828826597-a83fg4hkidfm0b40kf2hi71qb3aqb7ms.apps.googleusercontent.com",
+        callback: (response: { credential: string }) => { void signInWithGoogle(response.credential); },
+      });
+      const target = document.getElementById('alpha-google-button');
+      if (target) {
+        target.innerHTML = '';
+        w.google.accounts.id.renderButton(target, {
+          theme: 'outline', size: 'large', shape: 'rectangular', text: 'continue_with', width: 320,
+        });
+      }
+    };
+    if (w.google?.accounts?.id) { renderGoogleButton(); return; }
+    const existing = document.querySelector('script[data-alpha-google="true"]') as HTMLScriptElement | null;
+    if (existing) { existing.addEventListener('load', renderGoogleButton); return; }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.dataset.alphaGoogle = 'true';
+    script.onload = renderGoogleButton;
+    document.head.appendChild(script);
+  }, [authReady, user]);
+
   async function installAlpha() {
     if (appInstalled) return;
     if (installPrompt) {
@@ -221,30 +251,48 @@ export default function App() {
     }
   }
 
+  async function finishSignIn(current: User, successMessage: string) {
+    setUser(current);
+    setAuthReady(true);
+    const [history, saved, taskList, learning, actionQueue, notificationList, docList, activity, researchList] = await Promise.all([
+      api.get('/api/chat/history'), api.get('/api/memories'), api.get('/api/tasks'),
+      api.get('/api/preferences'), api.get('/api/approvals'), api.get('/api/notifications'), api.get('/api/documents'),
+      api.get('/api/agents/activity'), api.get('/api/research/history'),
+    ]);
+    if (history.data.messages?.length) setMessages(history.data.messages);
+    setMemories(saved.data.memories || []);
+    setMissions(taskList.data.tasks || []);
+    setPreferences(learning.data.preferences || []);
+    setApprovals(actionQueue.data.approvals || []);
+    setNotificationItems(notificationList.data.notifications || []);
+    setDocuments(docList.data.documents || []);
+    setAgentRuns(activity.data.runs || []);
+    setAgentEvents(activity.data.events || []);
+    setResearchHistory(researchList.data.research || []);
+    setNotice(successMessage);
+  }
+
+  async function signInWithGoogle(credential: string) {
+    if (authBusy) return;
+    setAuthBusy(true);
+    setNotice('');
+    try {
+      const current = await auth.googleSignIn(credential);
+      await finishSignIn(current, 'Welcome to Alpha.');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Google sign-in failed. Please try again.');
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
   async function signIn() {
     if (authBusy) return;
     setAuthBusy(true);
     setNotice('');
     try {
       const current = await auth.signIn(authEmail.trim(), authPassword, authName.trim(), authMode === 'register');
-      setUser(current);
-      setAuthReady(true);
-      const [history, saved, taskList, learning, actionQueue, notificationList, docList, activity, researchList] = await Promise.all([
-        api.get('/api/chat/history'), api.get('/api/memories'), api.get('/api/tasks'),
-        api.get('/api/preferences'), api.get('/api/approvals'), api.get('/api/notifications'), api.get('/api/documents'),
-        api.get('/api/agents/activity'), api.get('/api/research/history'),
-      ]);
-      if (history.data.messages?.length) setMessages(history.data.messages);
-      setMemories(saved.data.memories || []);
-      setMissions(taskList.data.tasks || []);
-      setPreferences(learning.data.preferences || []);
-      setApprovals(actionQueue.data.approvals || []);
-      setNotificationItems(notificationList.data.notifications || []);
-      setDocuments(docList.data.documents || []);
-      setAgentRuns(activity.data.runs || []);
-      setAgentEvents(activity.data.events || []);
-      setResearchHistory(researchList.data.research || []);
-      setNotice(authMode === 'register' ? 'Your Alpha account is ready.' : 'Welcome back.');
+      await finishSignIn(current, authMode === 'register' ? 'Your Alpha account is ready.' : 'Welcome back.');
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Sign-in failed. Please check your details.');
     } finally {
@@ -828,6 +876,8 @@ export default function App() {
             A thinking partner with memory you control, web research, and a
             growing set of integrations.
           </p>
+          <div id="alpha-google-button" style={{ display: 'flex', justifyContent: 'center', margin: '22px 0 14px', minHeight: 42 }} />
+          <p className="tiny" style={{ textAlign: 'center' }}>OR CONTINUE WITH EMAIL</p>
           {authMode === 'register' && <input className="auth-field" value={authName} onChange={event => setAuthName(event.target.value)} placeholder="Your name" autoComplete="name" />}
           <input className="auth-field" type="email" value={authEmail} onChange={event => setAuthEmail(event.target.value)} placeholder="Email address" autoComplete="email" />
           <input className="auth-field" type="password" value={authPassword} onChange={event => setAuthPassword(event.target.value)} placeholder="Password (at least 10 characters)" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} />
