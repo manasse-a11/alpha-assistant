@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "standard": "Agent Skills compatible metadata; reviewed Alpha skill format",
+  "installationPolicy": "manual-review-and-explicit-user-confirmation",
+  "skills": [
+    {
+      "id": "research-planner",
+      "name": "Research Planner",
+      "description": "Break a research question into focused subquestions and a source plan.",
+      "agent": "deep_research",
+      "tools": ["web_search", "web_open", "document_search"],
+      "permissions": ["read_public_web", "read_user_selected_documents"],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "source-checker",
+      "name": "Source Checker",
+      "description": "Check whether cited sources support the claims attributed to them.",
+      "agent": "deep_research",
+      "tools": ["web_open"],
+      "permissions": ["read_public_web"],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "mission-planner",
+      "name": "Mission Planner",
+      "description": "Turn a goal into prioritized tasks and measurable milestones.",
+      "agent": "mission",
+      "tools": ["tasks"],
+      "permissions": ["read_tasks", "write_tasks"],
+      "sideEffects": true,
+      "confirmation": "before_creating_or_changing_tasks",
+      "enabledByDefault": true
+    },
+    {
+      "id": "document-brief",
+      "name": "Document Brief",
+      "description": "Summarize a user-selected document and extract key points and action items.",
+      "agent": "document_analyst",
+      "tools": ["document_read", "document_search"],
+      "permissions": ["read_user_selected_documents"],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "memory-organizer",
+      "name": "Memory Organizer",
+      "description": "Suggest categories and concise summaries for user-approved memories.",
+      "agent": "memory_curator",
+      "tools": ["memory_search", "memory_save", "memory_delete"],
+      "permissions": ["read_memories", "write_memories"],
+      "sideEffects": true,
+      "confirmation": "before_saving_or_deleting",
+      "enabledByDefault": true
+    },
+    {
+      "id": "code-review",
+      "name": "Code Review",
+      "description": "Review code for correctness, maintainability, and security without executing it.",
+      "agent": "code_assistant",
+      "tools": ["repository_read", "code_review"],
+      "permissions": ["read_user_selected_repository"],
+      "sideEffects": false,
+      "enabledByDefault": true
+    }
+  ]
+}
