@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: alpha-verify-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -28,3 +32,8 @@ jobs:
         run: npm run check
       - name: Type-check Cloudflare Worker source
         run: npx tsc --noEmit --strict --target ES2022 --lib ES2022,DOM --module ESNext --moduleResolution Bundler cloudflare/worker.ts cloudflare/agents.ts
+      - name: Bundle Worker with Wrangler (dry run only)
+        run: |
+          sed 's/REPLACE_WITH_D1_DATABASE_ID/00000000000000000000000000000000/' wrangler.jsonc > wrangler.ci.jsonc
+          npx wrangler deploy --dry-run --config wrangler.ci.jsonc --outdir .wrangler/ci
+          rm -f wrangler.ci.jsonc
