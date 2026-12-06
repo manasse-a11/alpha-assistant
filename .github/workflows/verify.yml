@@ -36,4 +36,5 @@ jobs:
         run: |
           sed 's/REPLACE_WITH_D1_DATABASE_ID/00000000000000000000000000000000/' wrangler.jsonc > wrangler.ci.jsonc
           npx wrangler deploy --dry-run --config wrangler.ci.jsonc --outdir .wrangler/ci
+          npx wrangler d1 migrations apply alpha-db --local --config wrangler.ci.jsonc --yes
           rm -f wrangler.ci.jsonc
