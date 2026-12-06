@@ -1002,8 +1002,8 @@ export default function App() {
               <input ref={imageInputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setSelectedImage(event.target.files?.[0] || null)} />
               <div className="composer-footer">
                 <div className="composer-tools">
-                  <button className="tool-button" onClick={() => imageInputRef.current?.click()} disabled title="Image understanding is being migrated">▧ Images soon</button>
-                  {recording ? <button className="tool-button recording" onClick={stopVoiceCapture}>■ Stop</button> : <button className="tool-button" onClick={startVoiceCapture} disabled title="Audio transcription is being migrated">● Voice soon</button>}
+                  <button className="tool-button" onClick={() => imageInputRef.current?.click()} disabled={busy}>▧ Image</button>
+                  {recording ? <button className="tool-button recording" onClick={stopVoiceCapture}>■ Stop</button> : <button className="tool-button" onClick={startVoiceCapture} disabled={busy}>● Voice</button>}
                 </div>
                 <span>SHIFT + ENTER FOR NEW LINE</span>
                 <button
@@ -1134,7 +1134,7 @@ export default function App() {
             <p className="eyebrow">OPEN-WEB INTELLIGENCE</p>
             <h1>Research anything.</h1>
             <p className="muted">
-              Live webpage research is planned but is not connected to the Cloudflare backend yet. The research controls will become available after a source-fetching service is implemented and tested.
+              Live webpage research is still being migrated. Alpha can already analyze user-selected documents and images.
             </p>
             <div className="research-form">
               <input
@@ -1173,7 +1173,7 @@ export default function App() {
           <div className="content-page document-page">
             <p className="eyebrow">DOCUMENT INTELLIGENCE · PRIVATE WORKSPACE</p>
             <h1>Understand your files.</h1>
-            <p className="muted">Upload PDF, Word, Excel, CSV or text files. Alpha extracts the main ideas and action items, then saves a searchable report to your private library. Image-based analysis is not connected yet.</p>
+            <p className="muted">Upload PDF, Word, Excel, CSV, text or image files. Alpha extracts key information and action items, then saves a searchable report to your private library.</p>
             <div className="document-upload">
               <input
                 ref={documentInputRef}
@@ -1252,34 +1252,34 @@ export default function App() {
               <div className="access-icon">▣</div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <strong>Live screen sharing · click to grant</strong>
-                <p>Press Share screen and choose a screen, window or tab in the browser permission prompt. The preview stays in this browser session and can be stopped at any time. Sending a captured frame for AI analysis is not connected yet. Phone support varies.</p>
-                {!screenSharing ? <button className="primary" onClick={startScreenShare}>Share screen ↗</button> : <><video ref={screenVideoRef} autoPlay muted playsInline style={{ display: 'block', width: '100%', maxHeight: 240, margin: '10px 0', borderRadius: 10, background: '#02070b', objectFit: 'contain' }} /><button className="primary" onClick={inspectSharedScreen} disabled title="Visual understanding is being migrated">Frame analysis coming soon</button> <button className="quiet-button" onClick={stopScreenShare}>Stop sharing</button></>}
+                <p>Press Share screen and choose a screen, window or tab in the browser permission prompt. The preview stays in this browser session. Inspecting sends one captured frame to Cloudflare AI; it is not a hidden continuous recording. Phone support varies.</p>
+                {!screenSharing ? <button className="primary" onClick={startScreenShare}>Share screen ↗</button> : <><video ref={screenVideoRef} autoPlay muted playsInline style={{ display: 'block', width: '100%', maxHeight: 240, margin: '10px 0', borderRadius: 10, background: '#02070b', objectFit: 'contain' }} /><button className="primary" onClick={inspectSharedScreen}>Inspect current frame</button> <button className="quiet-button" onClick={stopScreenShare}>Stop sharing</button></>}
               </div>
             </div>
             <div className="access-card">
               <div className="access-icon">♫</div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <strong>What you are listening to</strong>
-                <p>Phones do not let an ordinary web app read another app’s private media session or take over Spotify/YouTube controls just because you tap Allow. Manual audio transcription is planned but not connected in this Cloudflare build. No audio is uploaded or stored from this screen yet.</p>
+                <p>Phones do not let an ordinary web app read another app’s private media session or take over Spotify/YouTube controls. You can explicitly select an audio clip under 2 MB or record a short voice note; Cloudflare Whisper transcribes it. Alpha does not save the raw audio file.</p>
                 <input ref={audioFileInputRef} type="file" accept="audio/webm,audio/ogg,audio/wav,audio/mpeg,audio/mp4,audio/aac,.mp3,.m4a,.wav,.webm,.ogg" onChange={event => transcribeSelectedAudio(event.target.files?.[0])} style={{ display: 'none' }} />
-                <button className="quiet-button" disabled title="Audio transcription is being migrated">Audio transcription coming soon</button>
-                <span className="integration-state pending">TRANSCRIPTION BACKEND NOT CONNECTED</span>
+                <button className="quiet-button" onClick={() => audioFileInputRef.current?.click()} disabled={audioFileBusy}>{audioFileBusy ? 'Transcribing…' : 'Choose audio clip to transcribe'}</button>
+                <span className="integration-state">CLOUDFLARE WHISPER · USER-SELECTED AUDIO</span>
               </div>
             </div>
             <div className="access-card">
               <div className="access-icon">⌘</div>
               <div>
                 <strong>Images and visual understanding</strong>
-                <p>Image understanding is planned. The Cloudflare backend does not yet process image attachments or screenshots.</p>
-                <span className="integration-state pending">IMAGE UNDERSTANDING NOT CONNECTED YET</span>
+                <p>Alpha can answer questions about selected images and screenshots using Cloudflare Moondream. Raw image files are not stored in Alpha’s D1 database.</p>
+                <span className="integration-state">CLOUDFLARE MOONDREAM · IMAGE Q&A</span>
               </div>
             </div>
             <div className="access-card">
               <div className="access-icon">◉</div>
               <div>
                 <strong>Microphone and voice</strong>
-                <p>Speech transcription is not connected yet. Browser speech recognition may be available for the optional foreground wake phrase; it is not an always-on background listener.</p>
-                <span className="integration-state pending">WAKE PHRASE IS BROWSER-DEPENDENT · TRANSCRIPTION PENDING</span>
+                <p>Voice recording and transcription use Cloudflare Whisper after you press Record. Browser speech recognition may also support the optional foreground wake phrase; it is not an always-on background listener.</p>
+                <span className="integration-state">VOICE INPUT + SPEECH PLAYBACK · USER INITIATED</span>
               </div>
             </div>
             <div className="access-card">
