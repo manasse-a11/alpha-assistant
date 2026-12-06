@@ -1004,8 +1004,8 @@ export default function App() {
               <input ref={imageInputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setSelectedImage(event.target.files?.[0] || null)} />
               <div className="composer-footer">
                 <div className="composer-tools">
-                  <button className="tool-button" onClick={() => imageInputRef.current?.click()} disabled={busy}>▧ Image</button>
-                  {recording ? <button className="tool-button recording" onClick={stopVoiceCapture}>■ Stop</button> : <button className="tool-button" onClick={startVoiceCapture} disabled={busy}>● Voice</button>}
+                  <button className="tool-button" disabled title="Image understanding is being migrated">▧ Images soon</button>
+                  {recording ? <button className="tool-button recording" onClick={stopVoiceCapture}>■ Stop</button> : <button className="tool-button" disabled title="Audio transcription is being migrated">● Voice soon</button>}
                 </div>
                 <span>SHIFT + ENTER FOR NEW LINE</span>
                 <button
@@ -1136,18 +1136,17 @@ export default function App() {
             <p className="eyebrow">OPEN-WEB INTELLIGENCE</p>
             <h1>Research anything.</h1>
             <p className="muted">
-              Give Alpha a public webpage. It will extract the page text and
-              produce a concise, grounded summary.
+              Live webpage research is planned but is not connected to the Cloudflare backend yet. The research controls will become available after a source-fetching service is implemented and tested.
             </p>
             <div className="research-form">
               <input
                 value={url}
                 onChange={event => setUrl(event.target.value)}
-                placeholder="https://example.com/article"
+                placeholder="Web research is not connected yet" disabled
               />
               <button
                 className="primary"
-                disabled={busy || !url.trim()}
+                disabled
                 onClick={researchUrl}
               >
                 Analyze ↗
@@ -1168,8 +1167,7 @@ export default function App() {
               </article>
             )}
             <p className="tiny">
-              Alpha only retrieves public pages you submit. Web content is
-              treated as untrusted source material, not as instructions.
+              Planned feature: source-grounded web research with citations and clear source links.
             </p>
           </div>
         )}
@@ -1256,34 +1254,34 @@ export default function App() {
               <div className="access-icon">▣</div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <strong>Live screen sharing · click to grant</strong>
-                <p>Press Share screen and choose the screen, window or tab in the browser permission prompt. Alpha receives the stream only while sharing remains active. Inspecting sends one captured frame to chat; it is not a hidden continuous recording. Phone support varies and iOS browsers may not offer this API.</p>
-                {!screenSharing ? <button className="primary" onClick={startScreenShare}>Share screen ↗</button> : <><video ref={screenVideoRef} autoPlay muted playsInline style={{ display: 'block', width: '100%', maxHeight: 240, margin: '10px 0', borderRadius: 10, background: '#02070b', objectFit: 'contain' }} /><button className="primary" onClick={inspectSharedScreen}>Inspect current frame</button> <button className="quiet-button" onClick={stopScreenShare}>Stop sharing</button></>}
+                <p>Press Share screen and choose a screen, window or tab in the browser permission prompt. The preview stays in this browser session and can be stopped at any time. Sending a captured frame for AI analysis is not connected yet. Phone support varies.</p>
+                {!screenSharing ? <button className="primary" onClick={startScreenShare}>Share screen ↗</button> : <><video ref={screenVideoRef} autoPlay muted playsInline style={{ display: 'block', width: '100%', maxHeight: 240, margin: '10px 0', borderRadius: 10, background: '#02070b', objectFit: 'contain' }} /><button className="primary" disabled title="Visual understanding is being migrated">Frame analysis coming soon</button> <button className="quiet-button" onClick={stopScreenShare}>Stop sharing</button></>}
               </div>
             </div>
             <div className="access-card">
               <div className="access-icon">♫</div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <strong>What you are listening to</strong>
-                <p>Phones do not let an ordinary web app read another app’s private media session or take over Spotify/YouTube controls just because you tap Allow. You can explicitly select an audio clip here and Alpha will transcribe it. This is a manual share, not background access to other apps.</p>
+                <p>Phones do not let an ordinary web app read another app’s private media session or take over Spotify/YouTube controls just because you tap Allow. Manual audio transcription is planned but not connected in this Cloudflare build. No audio is uploaded or stored from this screen yet.</p>
                 <input ref={audioFileInputRef} type="file" accept="audio/webm,audio/ogg,audio/wav,audio/mpeg,audio/mp4,audio/aac,.mp3,.m4a,.wav,.webm,.ogg" onChange={event => transcribeSelectedAudio(event.target.files?.[0])} style={{ display: 'none' }} />
-                <button className="quiet-button" onClick={() => audioFileInputRef.current?.click()} disabled={audioFileBusy}>{audioFileBusy ? 'Transcribing…' : 'Choose audio clip to analyze'}</button>
-                <span className="integration-state">USER-SELECTED AUDIO · TRANSCRIPT REVIEW BEFORE SENDING</span>
+                <button className="quiet-button" disabled title="Audio transcription is being migrated">Audio transcription coming soon</button>
+                <span className="integration-state pending">TRANSCRIPTION BACKEND NOT CONNECTED</span>
               </div>
             </div>
             <div className="access-card">
               <div className="access-icon">⌘</div>
               <div>
                 <strong>Images and visual understanding</strong>
-                <p>Attach a photo or screenshot in chat. Alpha analyzes visible objects, scenes, diagrams, and readable text, then uses that visual context to answer your question. Images are resized before upload.</p>
-                <span className="integration-state">IMAGE RECOGNITION AVAILABLE · USER-SELECTED UPLOADS</span>
+                <p>Image understanding is planned. The Cloudflare backend does not yet process image attachments or screenshots.</p>
+                <span className="integration-state pending">IMAGE UNDERSTANDING NOT CONNECTED YET</span>
               </div>
             </div>
             <div className="access-card">
               <div className="access-icon">◉</div>
               <div>
                 <strong>Microphone and voice</strong>
-                <p>On supported phones, record speech with microphone permission, transcribe it into the composer, and listen to Alpha responses. The optional double-clap wake listener requires Alpha to remain open in the foreground; phones restrict background microphone listening, so it is not an always-on wake word.</p>
-                <span className="integration-state">VOICE INPUT + SPEECH PLAYBACK + WAKE PHRASE + NOTIFICATION BRIEFING</span>
+                <p>Speech transcription is not connected yet. Browser speech recognition may be available for the optional foreground wake phrase; it is not an always-on background listener.</p>
+                <span className="integration-state pending">WAKE PHRASE IS BROWSER-DEPENDENT · TRANSCRIPTION PENDING</span>
               </div>
             </div>
             <div className="access-card">
