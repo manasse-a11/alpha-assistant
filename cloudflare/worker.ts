@@ -53,7 +53,7 @@ function decodeHtmlEntities(value: string) {
   return value
     .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#(\\d+);/g, (_match, code) => String.fromCodePoint(Math.min(0x10ffff, Number(code))))
+    .replace(/&#(\d+);/g, (_match, code) => String.fromCodePoint(Math.min(0x10ffff, Number(code))))
     .replace(/&#x([0-9a-f]+);/gi, (_match, code) => String.fromCodePoint(Math.min(0x10ffff, parseInt(code, 16))));
 }
 
@@ -92,13 +92,13 @@ async function fetchPublicArticle(rawUrl: string) {
   let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
   const html = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-  const title = decodeHtmlEntities((html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1] || target.hostname).replace(/<[^>]*>/g, " ").trim()).slice(0, 240);
+  const title = decodeHtmlEntities((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || target.hostname).replace(/<[^>]*>/g, " ").trim()).slice(0, 240);
   const article = html
-    .replace(/<(script|style|noscript|svg|canvas|nav|footer|header|form|iframe)[^>]*>[\\s\\S]*?<\\/\\1>/gi, " ")
-    .replace(/<!--([\\s\\S]*?)-->/g, " ")
-    .replace(/<(br|p|div|li|h[1-6]|article|section)[^>]*>/gi, "\\n")
+    .replace(/<(script|style|noscript|svg|canvas|nav|footer|header|form|iframe)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<!--([\s\S]*?)-->/g, " ")
+    .replace(/<(br|p|div|li|h[1-6]|article|section)[^>]*>/gi, "\n")
     .replace(/<[^>]+>/g, " ");
-  const text = decodeHtmlEntities(article).replace(/\\s+/g, " ").trim().slice(0, 36000);
+  const text = decodeHtmlEntities(article).replace(/\s+/g, " ").trim().slice(0, 36000);
   if (text.length < 120) throw new Error("Not enough readable webpage text was found to research this page.");
   return { url: target.toString(), title, text };
 }
@@ -299,7 +299,7 @@ async function handleApi(request: Request, env: Env) {
       return json({ error: "Choose a supported audio file smaller than 2 MB." }, 400);
     }
     try {
-      const result = await env.AI.run(SPEECH_MODEL, { audio: Array.from(decodeBase64(audio.data)) });
+      const result = await env.AI.run(SPEECH_MODEL, { audio: audio.data, task: "transcribe" });
       const transcript = String(result?.text || "").trim();
       if (!transcript) return json({ error: "No clear speech was detected in that recording." }, 422);
       return json({ transcript, wordCount: Number(result?.word_count || transcript.split(/\s+/).length) });
@@ -539,6 +539,10 @@ async function handleApi(request: Request, env: Env) {
     const storedUserMessage = (imageInput ? "[Image attached] " : "") + (message || "Please describe this image.");
     await env.DB.prepare("INSERT INTO chat_messages (id,user_id,role,content,created_at) VALUES (?,?,?,?,?)")
       .bind(userMessageId, user.id, "user", storedUserMessage, now).run();
+    const runId = crypto.randomUUID();
+    const runStartedAt = Date.now();
+    await env.DB.prepare("INSERT INTO agent_runs (id,user_id,agent_id,status,started_at,model_id,input_chars) VALUES (?,?,?,?,?,?,?)")
+      .bind(runId, user.id, agent.id, "started", runStartedAt, MODEL, message.length).run();
     try {
       let imageContext = "";
       if (imageInput) {
@@ -558,10 +562,18 @@ async function handleApi(request: Request, env: Env) {
       const reply = String(result?.response || result?.choices?.[0]?.message?.content || "").trim();
       if (!reply) throw new Error("The AI model returned an empty response.");
       const assistantMessageId = crypto.randomUUID();
+      const completedAt = Date.now();
       await env.DB.prepare("INSERT INTO chat_messages (id,user_id,role,content,created_at) VALUES (?,?,?,?,?)")
-        .bind(assistantMessageId, user.id, "assistant", reply, Date.now()).run();
-      return json({ agent: { id: agent.id, label: agent.label }, message: { id: assistantMessageId, role: "assistant", content: reply, createdAt: Date.now() } });
+        .bind(assistantMessageId, user.id, "assistant", reply, completedAt).run();
+      await env.DB.prepare("UPDATE agent_runs SET status='succeeded',finished_at=?,duration_ms=?,output_chars=? WHERE id=? AND user_id=?")
+        .bind(completedAt, completedAt - runStartedAt, reply.length, runId, user.id).run();
+      await env.DB.prepare("INSERT INTO agent_run_events (id,run_id,event_type,tool_name,duration_ms,success,safe_summary,created_at) VALUES (?,?,?,?,?,?,?,?)")
+        .bind(crypto.randomUUID(), runId, "response_generated", "workers_ai", completedAt - runStartedAt, 1, "Generated an assistant response", completedAt).run();
+      return json({ agent: { id: agent.id, label: agent.label }, message: { id: assistantMessageId, role: "assistant", content: reply, createdAt: completedAt } });
     } catch (error) {
+      const completedAt = Date.now();
+      await env.DB.prepare("UPDATE agent_runs SET status='failed',finished_at=?,duration_ms=?,error_code='ai_unavailable' WHERE id=? AND user_id=?")
+        .bind(completedAt, completedAt - runStartedAt, runId, user.id).run();
       return json({ error: "Alpha's AI service is temporarily unavailable or the Cloudflare Workers AI free daily allowance has been reached. Your message was saved; no paid fallback was used." }, 503);
     }
   }
