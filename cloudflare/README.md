@@ -15,7 +15,7 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 - The React app now uses a first-party same-origin fetch client; its AppDeploy client dependency has been removed from the frontend source.
 - The agent registry currently selects an agent and provides its instruction profile. The corresponding tools, schedules, skills execution, and full multi-step agent loop are not yet connected.
 - The React app now has first-party email/password registration and login, and connects chat, tasks, memories, text/image document analysis, image Q&A, voice transcription, notifications, learning suggestions, approvals, source-grounded webpage research, research history, and agent activity to the Worker API. Tasks support list/create/update/complete/delete; memories support list/search/create/delete; text and image documents support analyze/list and converting action items into tasks; selected images are analyzed with Moondream and audio is transcribed with Whisper; notifications support list/mark-read; learning suggestions and approval requests support review decisions.
-- Public HTTPS webpage research is now implemented with redirect revalidation, local/private IP rejection, HTML-only fetching, a 1.5 MB response cap, a 12-second timeout, and explicit untrusted-source instructions. Research summaries and source URLs are saved to the signed-in user's D1 history. Agent activity records chat and research runs, duration, outcomes, and bounded tool counts. Push delivery and scheduled agent execution remain unavailable. Voice transcription and image understanding use Cloudflare Workers AI; raw image/audio files are not written to the Alpha D1 database.
+- Public HTTPS webpage research is now implemented with redirect revalidation, local/private IP rejection, HTML-only fetching, a 1.5 MB response cap, a 12-second timeout, and explicit untrusted-source instructions. Research summaries and source URLs are saved to the signed-in user's D1 history. Agent activity records chat, research, and voice-transcription runs, duration, outcomes, and bounded tool counts. Per-account rate limits protect the shared free AI allowance. Push delivery and scheduled agent execution remain unavailable. Voice transcription and image understanding use Cloudflare Workers AI; raw image/audio files are not written to the Alpha D1 database.
 - The D1 database ID in `wrangler.jsonc` is intentionally a placeholder.
 - No production deployment has been made.
 
@@ -24,7 +24,7 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 1. Add web search across multiple sources and extract more robust article content while preserving the existing URL safety boundary.
 2. Add rate limits, strengthen CSRF/origin validation, define password-reset and account-recovery policy, and add security tests before production.
 3. Implement tool contracts, user approvals, bounded agent loops, skills review/install controls, and scheduled agent execution.
-4. Improve research with multi-source search, extract citations and source metadata, and add source-grounded evaluation.
+4. Improve research with multi-source search, source metadata, and source-grounded evaluation.
 5. Add input validation, rate limits, CSRF protection for cookie-authenticated mutations, and security tests.
 6. Create a D1 database, apply `cloudflare/schema.sql` and `cloudflare/migrations/0002_agents_and_skills.sql`, and set its ID in `wrangler.jsonc`.
 7. Run a production build and test all user journeys before connecting the production Cloudflare deployment.
