@@ -6,7 +6,7 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 
 - Original application files are preserved on `main`.
 - This branch contains the first Cloudflare Worker, D1 schema, and Workers configuration.
-- Worker endpoints currently include health check, email/password registration and login, logout/session restore, chat history, AI chat, and user-scoped task, memory, document-analysis, notification-inbox, learning-preference, and approval APIs.
+- Worker endpoints currently include health check, email/password registration and login, logout/session restore, chat history, text and image chat, Whisper audio transcription, and user-scoped task, memory, document-analysis, notification-inbox, learning-preference, and approval APIs.
 - An initial agent registry now classifies chat requests into Alpha Chat, Deep Research, Mission Agent, Document Analyst, Memory Curator, Monitor, Morning Briefing, and Code Assistant.
 - A reviewed starter skills catalog and D1 tables for agent runs, schedules, run events, and approved skills have been added.
 - The OpenJarvis adaptation blueprint maps its main ideas into Alpha's own product and phased delivery plan.
@@ -14,8 +14,8 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 - Alpha's original colours are retained: background `#050b13`, panel `#091a2a`, text `#dcecf7`, cyan `#45d8ff`, blue `#168cff`, and border `rgba(77, 166, 220, .19)`. The stylesheet has been rebuilt into a complete responsive system with CSS-drawn Alpha Core and Mission Orbit illustrations, documented at exact desktop/mobile sizes.
 - The React app now uses a first-party same-origin fetch client; its AppDeploy client dependency has been removed from the frontend source.
 - The agent registry currently selects an agent and provides its instruction profile. The corresponding tools, schedules, skills execution, and full multi-step agent loop are not yet connected.
-- The React app now has first-party email/password registration and login, and connects chat, tasks, memories, text-document analysis, notifications, learning suggestions, and approvals to the Worker API. Tasks support list/create/update/complete/delete; memories support list/search/create/delete; text documents support analyze/list and converting action items into tasks; notifications support list/mark-read; learning suggestions and approval requests support review decisions.
-- The frontend deliberately loads only migrated endpoints at startup. Web research, voice transcription, push delivery, and image understanding remain unavailable until their backend routes are migrated. Image-based document analysis is also unavailable; text documents are supported. Push subscription controls explain the limitation; unsupported actions are not represented as working.
+- The React app now has first-party email/password registration and login, and connects chat, tasks, memories, text/image document analysis, image Q&A, voice transcription, notifications, learning suggestions, and approvals to the Worker API. Tasks support list/create/update/complete/delete; memories support list/search/create/delete; text and image documents support analyze/list and converting action items into tasks; selected images are analyzed with Moondream and audio is transcribed with Whisper; notifications support list/mark-read; learning suggestions and approval requests support review decisions.
+- The frontend deliberately loads only migrated endpoints at startup. Live web research, push delivery, and scheduled agent execution remain unavailable. Voice transcription and image understanding use Cloudflare Workers AI; raw image/audio files are not written to the Alpha D1 database. Push subscription controls explain the limitation; unsupported actions are not represented as working.
 - The D1 database ID in `wrangler.jsonc` is intentionally a placeholder.
 - No production deployment has been made.
 
