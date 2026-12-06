@@ -10,7 +10,9 @@
     "dev:worker": "npx wrangler dev",
     "db:apply:local": "npx wrangler d1 migrations apply alpha-db --local",
     "db:apply:remote": "npx wrangler d1 migrations apply alpha-db --remote",
-    "deploy:worker": "npm run build && npx wrangler deploy"
+    "deploy:worker": "npm run build && npx wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run build"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",
