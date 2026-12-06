@@ -31,7 +31,7 @@ const starter: Message[] = [
   {
     role: 'assistant',
     content:
-      'I’m Alpha. I can think with you, keep the memories you choose to save, and research public webpages. What should we work on?',
+      'I’m Alpha. I can think with you, organize your missions, and keep the memories you choose to save. What should we work on?',
   },
 ];
 
@@ -1215,15 +1215,15 @@ export default function App() {
           <div className="content-page">
             <p className="eyebrow">MODEL ROUTING · GOVERNANCE</p>
             <h1>Intelligence & approvals.</h1>
-            <p className="muted">Hybrid model routing with approval-first autonomy. You remain in control of what Alpha learns and what it may do.</p>
+            <p className="muted">Cloudflare Workers AI currently powers Alpha's responses. You remain in control of what Alpha learns and what it may do.</p>
             <div className="settings-grid">
               <section className="settings-panel">
-                <span className="section-kicker">MODEL STRATEGY</span>
+                <span className="section-kicker">ACTIVE MODEL</span>
                 <h2>Hybrid intelligence</h2>
                 <p>Everyday requests currently use Cloudflare Workers AI. Additional model providers and advanced reasoning routes can be added later without exposing provider keys to the browser.</p>
-                <span className={settings?.groqConfigured ? 'integration-state' : 'integration-state pending'}>{settings?.groqConfigured ? 'GROQ KEY CONFIGURED' : 'GROQ KEY NOT CONFIGURED · MANAGED AI FALLBACK ACTIVE'}</span>
-                <div className="model-line"><span>Fast lane</span><strong>{settings?.fastModel || 'Cloudflare Workers AI'}</strong></div>
-                <div className="model-line"><span>Reasoning lane</span><strong>{settings?.reasoningModel || 'GLM-4.7 Flash'}</strong></div>
+                <span className="integration-state">CLOUDFLARE WORKERS AI · FREE-TIER ROUTE</span>
+                <div className="model-line"><span>Provider</span><strong>Cloudflare Workers AI</strong></div>
+                <div className="model-line"><span>Model</span><strong>GLM-4.7 Flash</strong></div>
               </section>
               <section className="settings-panel">
                 <span className="section-kicker">AUTONOMY POLICY</span>
@@ -1300,13 +1300,12 @@ export default function App() {
             <div className="access-card">
               <div className="access-icon">⌁</div>
               <div>
-                <strong>Groq and other model providers</strong>
+                <strong>Optional model providers</strong>
                 <p>
-                  Provider support can be configured with a private server-side
-                  API key. Never paste API keys into chat.
+                  Alpha currently uses Cloudflare Workers AI. Other providers can be added later through server-side secrets if they fit the free-tier requirement.
                 </p>
                 <span className="integration-state pending">
-                  PROVIDER KEY NOT CONFIGURED
+                  OPTIONAL PROVIDERS NOT CONFIGURED
                 </span>
               </div>
             </div>
