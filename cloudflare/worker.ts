@@ -1,3 +1,5 @@
+import { selectAgent, buildAgentSystemPrompt } from "./agents";
+
 type Env = {
   DB: D1Database;
   AI: { run(model: string, input: Record<string, unknown>): Promise<any> };
@@ -127,6 +129,7 @@ async function handleApi(request: Request, env: Env) {
     const history = await env.DB.prepare("SELECT role,content FROM chat_messages WHERE user_id=? ORDER BY created_at DESC LIMIT 12")
       .bind(user.id).all<{ role: "user" | "assistant"; content: string }>();
     const conversation = [...(history.results || []).reverse(), { role: "user", content: message }];
+    const agent = selectAgent(message);
     const userMessageId = crypto.randomUUID();
     const now = Date.now();
     await env.DB.prepare("INSERT INTO chat_messages (id,user_id,role,content,created_at) VALUES (?,?,?,?,?)")
@@ -134,7 +137,7 @@ async function handleApi(request: Request, env: Env) {
     try {
       const result = await env.AI.run(MODEL, {
         messages: [
-          { role: "system", content: "You are Alpha, a helpful, thoughtful personal AI assistant. Be accurate, clear, and honest about uncertainty. Do not claim to have performed actions you have not performed." },
+          { role: "system", content: buildAgentSystemPrompt(agent) },
           ...conversation,
         ],
         max_tokens: 1200,
@@ -144,7 +147,7 @@ async function handleApi(request: Request, env: Env) {
       const assistantMessageId = crypto.randomUUID();
       await env.DB.prepare("INSERT INTO chat_messages (id,user_id,role,content,created_at) VALUES (?,?,?,?,?)")
         .bind(assistantMessageId, user.id, "assistant", reply, Date.now()).run();
-      return json({ message: { id: assistantMessageId, role: "assistant", content: reply, createdAt: Date.now() } });
+      return json({ agent: { id: agent.id, label: agent.label }, message: { id: assistantMessageId, role: "assistant", content: reply, createdAt: Date.now() } });
     } catch (error) {
       return json({ error: "Alpha's AI service is temporarily unavailable. Your message was saved; please try again later." }, 503);
     }
