@@ -46,6 +46,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [authBusy, setAuthBusy] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const [systemHealth, setSystemHealth] = useState<'checking' | 'online' | 'offline'>('checking');
   const [messages, setMessages] = useState<Message[]>(starter);
   const [memories, setMemories] = useState<Memory[]>([]);
   const [draft, setDraft] = useState('');
@@ -103,6 +104,21 @@ export default function App() {
   const [isIosDevice, setIsIosDevice] = useState(false);
   const [appInstalled, setAppInstalled] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const checkHealth = async () => {
+      try {
+        const result = await api.get('/api/health');
+        if (active) setSystemHealth(result.data?.ok ? 'online' : 'offline');
+      } catch {
+        if (active) setSystemHealth('offline');
+      }
+    };
+    void checkHealth();
+    const timer = window.setInterval(() => { void checkHealth(); }, 60_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
 
   useEffect(() => {
     const userAgent = window.navigator.userAgent.toLowerCase();
@@ -837,8 +853,8 @@ export default function App() {
             <small>PERSONAL INTELLIGENCE</small>
           </div>
         </div>
-        <div className="status">
-          <i /> SYSTEM ONLINE <span>v1.0</span>
+        <div className={'status ' + systemHealth} aria-live="polite">
+          <i /> {systemHealth === 'checking' ? 'CHECKING SYSTEM' : systemHealth === 'online' ? 'SYSTEM ONLINE' : 'SYSTEM OFFLINE'} <span>v1.0</span>
         </div>
         <nav>
           <button
