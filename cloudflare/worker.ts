@@ -213,7 +213,7 @@ async function handleApi(request: Request, env: Env) {
     const body = await request.json().catch(() => null) as any;
     const email = String(body?.email || "").trim().toLowerCase();
     const password = String(body?.password || "");
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254 || password.length > 200) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || password.length > 200) {
       return json({ error: "Enter a valid email and password." }, 400);
     }
     const ipHash = await sha256(request.headers.get("CF-Connecting-IP") || "unknown-client");
