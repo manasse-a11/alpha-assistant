@@ -6,6 +6,7 @@ import { handleApi } from "../cloudflare/worker";
 export const config = { maxDuration: 60, bodyParser: { sizeLimit: "8mb" } };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  console.info("[Alpha API] Invocation:", req.method, req.url);
   try {
     const protocol = String(req.headers["x-forwarded-proto"] || "https").split(",")[0];
     const host = String(req.headers.host || "localhost");
@@ -38,6 +39,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (cookie) res.setHeader("Set-Cookie", cookie);
     res.send(await response.text());
   } catch (error) {
+    // Keep secrets out of logs while preserving the real failure for diagnosis.
+    if (error instanceof Error) {
+      console.error("[Alpha API] Request failed:", error.name, error.message, error.stack);
+    } else {
+      console.error("[Alpha API] Request failed with a non-Error value.");
+    }
     const message = error instanceof Error ? error.message : "Unexpected server error.";
     const safeMessage = /Missing SUPABASE_DB_URL|Missing GEMINI_API_KEY/.test(message)
       ? message
