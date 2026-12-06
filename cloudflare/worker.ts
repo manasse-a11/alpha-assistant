@@ -324,7 +324,9 @@ async function handleApi(request: Request, env: Env) {
   if (request.method === "GET" && path === "/api/agents/activity") {
     const rows = await env.DB.prepare("SELECT id,agent_id,status,started_at,finished_at,duration_ms,input_chars,output_chars,tool_count,error_code FROM agent_runs WHERE user_id=? ORDER BY started_at DESC LIMIT 40")
       .bind(user.id).all<any>();
-    return json({ runs: rows.results || [] });
+    const events = await env.DB.prepare("SELECT e.id,e.run_id AS runId,e.event_type AS eventType,e.tool_name AS toolName,e.duration_ms AS durationMs,e.success,e.safe_summary AS summary,e.created_at AS createdAt FROM agent_run_events e INNER JOIN agent_runs r ON r.id=e.run_id WHERE r.user_id=? ORDER BY e.created_at DESC LIMIT 100")
+      .bind(user.id).all<any>();
+    return json({ runs: rows.results || [], events: events.results || [] });
   }
 
   if (request.method === "POST" && path === "/api/voice/transcribe") {
@@ -349,6 +351,8 @@ async function handleApi(request: Request, env: Env) {
       const voiceFinishedAt = Date.now();
       await env.DB.prepare("UPDATE agent_runs SET status='succeeded',finished_at=?,duration_ms=?,output_chars=? WHERE id=? AND user_id=?")
         .bind(voiceFinishedAt, voiceFinishedAt - voiceStartedAt, transcript.length, voiceRunId, user.id).run();
+      await env.DB.prepare("INSERT INTO agent_run_events (id,run_id,event_type,tool_name,duration_ms,success,safe_summary,created_at) VALUES (?,?,?,?,?,?,?,?)")
+        .bind(crypto.randomUUID(), voiceRunId, "transcription_completed", SPEECH_MODEL, voiceFinishedAt - voiceStartedAt, 1, "Transcribed a user-selected audio clip", voiceFinishedAt).run();
       return json({ transcript, wordCount: Number(result?.word_count || transcript.split(/\s+/).length) });
     } catch (error) {
       const voiceFinishedAt = Date.now();
