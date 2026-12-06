@@ -1,7 +1,21 @@
 import { selectAgent, buildAgentSystemPrompt } from "./agents";
 
+interface AlphaD1Result<T = unknown> {
+  results?: T[];
+  meta: { changes: number; [key: string]: unknown };
+}
+interface AlphaD1Statement {
+  bind(...values: unknown[]): AlphaD1Statement;
+  first<T = unknown>(): Promise<T | null>;
+  all<T = unknown>(): Promise<AlphaD1Result<T>>;
+  run<T = unknown>(): Promise<AlphaD1Result<T>>;
+}
+interface AlphaD1Database {
+  prepare(query: string): AlphaD1Statement;
+}
+
 type Env = {
-  DB: D1Database;
+  DB: AlphaD1Database;
   AI: { run(model: string, input: Record<string, unknown>): Promise<any> };
   ASSETS: { fetch(request: Request): Promise<Response> };
 };
