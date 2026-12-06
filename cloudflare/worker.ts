@@ -153,7 +153,7 @@ async function handleApi(request: Request, env: Env) {
         max_tokens: 1800,
       });
       const raw = String(result?.response || result?.choices?.[0]?.message?.content || "").trim();
-      const jsonText = raw.match(/\\{[\\s\\S]*\\}/)?.[0];
+      const jsonText = raw.match(/\{[\s\S]*\}/)?.[0];
       if (!jsonText) throw new Error("The analysis model did not return structured JSON.");
       const parsed = JSON.parse(jsonText);
       const report = {
@@ -173,7 +173,7 @@ async function handleApi(request: Request, env: Env) {
     }
   }
 
-  const documentActionMatch = path.match(/^\\/api\\/documents\\/([a-f0-9-]+)\\/actions\\/(\\d+)$/i);
+  const documentActionMatch = path.match(/^\/api\/documents\/([a-f0-9-]+)\/actions\/(\d+)$/i);
   if (documentActionMatch && request.method === "POST") {
     const row = await env.DB.prepare("SELECT report_json FROM documents WHERE id=? AND user_id=?")
       .bind(documentActionMatch[1], user.id).first<{ report_json: string }>();
@@ -197,7 +197,7 @@ async function handleApi(request: Request, env: Env) {
     return json({ notifications: rows.results || [] });
   }
 
-  const notificationReadMatch = path.match(/^\\/api\\/notifications\\/([a-f0-9-]+)\\/read$/i);
+  const notificationReadMatch = path.match(/^\/api\/notifications\/([a-f0-9-]+)\/read$/i);
   if (notificationReadMatch && request.method === "POST") {
     const result = await env.DB.prepare(
       "UPDATE notifications SET read_at=? WHERE id=? AND user_id=?"
@@ -212,7 +212,7 @@ async function handleApi(request: Request, env: Env) {
     return json({ preferences: rows.results || [] });
   }
 
-  const preferenceDecisionMatch = path.match(/^\\/api\\/preferences\\/([a-f0-9-]+)\\/decision$/i);
+  const preferenceDecisionMatch = path.match(/^\/api\/preferences\/([a-f0-9-]+)\/decision$/i);
   if (preferenceDecisionMatch && request.method === "POST") {
     const body = await request.json().catch(() => null) as any;
     const decision = body?.decision;
@@ -237,7 +237,7 @@ async function handleApi(request: Request, env: Env) {
     return json({ approvals: rows.results || [] });
   }
 
-  const approvalDecisionMatch = path.match(/^\\/api\\/approvals\\/([a-f0-9-]+)\\/decision$/i);
+  const approvalDecisionMatch = path.match(/^\/api\/approvals\/([a-f0-9-]+)\/decision$/i);
   if (approvalDecisionMatch && request.method === "POST") {
     const body = await request.json().catch(() => null) as any;
     const decision = body?.decision;
@@ -268,7 +268,7 @@ async function handleApi(request: Request, env: Env) {
     return json({ task: { id, title, done: false, priority, project, remindAt, createdAt: now, updatedAt: now } }, 201);
   }
 
-  const taskMatch = path.match(/^\\/api\\/tasks\\/([a-f0-9-]+)$/i);
+  const taskMatch = path.match(/^\/api\/tasks\/([a-f0-9-]+)$/i);
   if (taskMatch && request.method === "PATCH") {
     const body = await request.json().catch(() => null) as any;
     const fields: string[] = [];
@@ -324,7 +324,7 @@ async function handleApi(request: Request, env: Env) {
     return json({ memory: { id, content, category, createdAt } }, 201);
   }
 
-  const memoryMatch = path.match(/^\\/api\\/memories\\/([a-f0-9-]+)$/i);
+  const memoryMatch = path.match(/^\/api\/memories\/([a-f0-9-]+)$/i);
   if (memoryMatch && request.method === "DELETE") {
     const result = await env.DB.prepare("DELETE FROM memories WHERE id=? AND user_id=?").bind(memoryMatch[1], user.id).run();
     return result.meta.changes ? json({ ok: true }) : json({ error: "Memory not found." }, 404);
