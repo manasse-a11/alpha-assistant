@@ -174,7 +174,10 @@ async function handleApi(request: Request, env: Env) {
   const path = url.pathname;
   if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
     const origin = request.headers.get("origin");
-    if (origin && origin !== url.origin) return json({ error: "Cross-origin requests are not allowed." }, 403);
+    const fetchSite = request.headers.get("sec-fetch-site");
+    if ((origin && origin !== url.origin) || fetchSite === "cross-site") {
+      return json({ error: "Cross-origin requests are not allowed." }, 403);
+    }
   }
   if (request.method === "GET" && path === "/api/health") return json({ ok: true, service: "alpha-cloudflare" });
 
@@ -185,6 +188,10 @@ async function handleApi(request: Request, env: Env) {
     const password = String(body?.password || "");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10 || password.length > 200) {
       return json({ error: "Enter a valid email and a password of at least 10 characters." }, 400);
+    }
+    const accountCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM users").first<{ count: number }>();
+    if (Number(accountCount?.count || 0) > 0) {
+      return json({ error: "Alpha is in private first-account mode. New registrations are closed until an owner-managed invitation system is added." }, 403);
     }
     const exists = await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
     if (exists) return json({ error: "An account with that email already exists." }, 409);
@@ -206,12 +213,28 @@ async function handleApi(request: Request, env: Env) {
     const body = await request.json().catch(() => null) as any;
     const email = String(body?.email || "").trim().toLowerCase();
     const password = String(body?.password || "");
+    const ipHash = await sha256(request.headers.get("CF-Connecting-IP") || "unknown-client");
+    const since = Date.now() - 15 * 60 * 1000;
+    const attempts = await env.DB.prepare("SELECT COUNT(*) AS count FROM auth_attempts WHERE (email=? OR ip_hash=?) AND created_at>?")
+      .bind(email, ipHash, since).first<{ count: number }>();
+    if (Number(attempts?.count || 0) >= 8) {
+      return json({ error: "Too many sign-in attempts. Wait 15 minutes before trying again." }, 429);
+    }
     const row = await env.DB.prepare("SELECT id,email,name,password_hash FROM users WHERE email=?")
       .bind(email).first<{ id: string; email: string; name: string | null; password_hash: string }>();
-    if (!row) return json({ error: "Email or password is incorrect." }, 401);
+    if (!row) {
+      await env.DB.prepare("INSERT INTO auth_attempts (id,email,ip_hash,created_at) VALUES (?,?,?,?)")
+        .bind(crypto.randomUUID(), email, ipHash, Date.now()).run();
+      return json({ error: "Email or password is incorrect." }, 401);
+    }
     const [salt, stored] = row.password_hash.split(":");
     const actual = await passwordHash(password, salt);
-    if (actual !== stored) return json({ error: "Email or password is incorrect." }, 401);
+    if (actual !== stored) {
+      await env.DB.prepare("INSERT INTO auth_attempts (id,email,ip_hash,created_at) VALUES (?,?,?,?)")
+        .bind(crypto.randomUUID(), email, ipHash, Date.now()).run();
+      return json({ error: "Email or password is incorrect." }, 401);
+    }
+    await env.DB.prepare("DELETE FROM auth_attempts WHERE email=?").bind(email).run();
     const token = randomToken();
     const expires = Date.now() + SESSION_DAYS * 86400000;
     await env.DB.prepare("INSERT INTO sessions (id_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)")
