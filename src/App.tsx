@@ -25,6 +25,8 @@ type Approval = { id: string; title: string; details: string; status: string; cr
 type Mission = { id: string; title: string; done: boolean; createdAt: number; remindAt?: number; priority?: 'low' | 'normal' | 'high' | 'urgent'; project?: string };
 type DocumentReport = { id: string; filename: string; sourceType?: string; extractedText?: string; title: string; summary: string; keyPoints: string[]; actionItems: string[]; questions: string[]; createdAt: number };
 type NotificationItem = { id: string; title: string; body: string; createdAt: number; readAt?: number };
+type AgentRun = { id: string; agent_id: string; status: string; started_at: number; finished_at?: number; duration_ms?: number; input_chars: number; output_chars: number; tool_count: number; error_code?: string };
+type ResearchItem = { id: string; title: string; url: string; summary: string; createdAt: number };
 type WakeRecognition = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: any) => void) | null; onerror: ((event: any) => void) | null; onend: (() => void) | null; start: () => void; stop: () => void };
 
 const starter: Message[] = [
@@ -48,8 +50,11 @@ export default function App() {
   const [draft, setDraft] = useState('');
   const [url, setUrl] = useState('');
   const [research, setResearch] = useState('');
+  const [researchMeta, setResearchMeta] = useState<ResearchItem | null>(null);
+  const [researchHistory, setResearchHistory] = useState<ResearchItem[]>([]);
+  const [agentRuns, setAgentRuns] = useState<AgentRun[]>([]);
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<'chat' | 'missions' | 'notifications' | 'memory' | 'research' | 'documents' | 'access' | 'settings'>('chat');
+  const [tab, setTab] = useState<'chat' | 'missions' | 'notifications' | 'memory' | 'research' | 'documents' | 'access' | 'settings' | 'activity'>('chat');
   const [missions, setMissions] = useState<Mission[]>([]);
   const [documents, setDocuments] = useState<DocumentReport[]>([]);
   const [notificationItems, setNotificationItems] = useState<NotificationItem[]>([]);
@@ -129,7 +134,7 @@ export default function App() {
         setAuthReady(true);
         if (current) {
           try {
-            const [history, saved, taskList, learning, actionQueue, notificationList, docList] = await Promise.all([
+            const [history, saved, taskList, learning, actionQueue, notificationList, docList, activity, researchList] = await Promise.all([
               api.get('/api/chat/history'),
               api.get('/api/memories'),
               api.get('/api/tasks'),
@@ -137,6 +142,8 @@ export default function App() {
               api.get('/api/approvals'),
               api.get('/api/notifications'),
               api.get('/api/documents'),
+              api.get('/api/agents/activity'),
+              api.get('/api/research/history'),
             ]);
             if (history.data.messages?.length) setMessages(history.data.messages);
             setMemories(saved.data.memories || []);
@@ -144,8 +151,9 @@ export default function App() {
             setPreferences(learning.data.preferences || []);
             setApprovals(actionQueue.data.approvals || []);
             setNotificationItems(notificationList.data.notifications || []);
-      setDocuments(docList.data.documents || []);
             setDocuments(docList.data.documents || []);
+            setAgentRuns(activity.data.runs || []);
+            setResearchHistory(researchList.data.research || []);
           } catch {
             setNotice(
               'Could not load your saved Alpha data. Please refresh or sign in again.'
@@ -756,7 +764,12 @@ export default function App() {
     setNotice('');
     try {
       const result = await api.post('/api/research', { url: url.trim() });
-      setResearch(result.data.summary);
+      const item = result.data as ResearchItem;
+      setResearch(item.summary);
+      setResearchMeta(item);
+      setResearchHistory(current => [item, ...current.filter(entry => entry.id !== item.id)].slice(0, 30));
+      const activity = await api.get('/api/agents/activity');
+      setAgentRuns(activity.data.runs || []);
     } catch (error) {
       setNotice(
         error instanceof Error
@@ -874,6 +887,12 @@ export default function App() {
             <b>⚙</b> Intelligence & approvals
             {(preferences.length + approvals.filter(item => item.status === 'pending').length) > 0 && <span>{preferences.length + approvals.filter(item => item.status === 'pending').length}</span>}
           </button>
+          <button
+            className={tab === 'activity' ? 'nav-item active' : 'nav-item'}
+            onClick={async () => { setTab('activity'); try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); } catch { setNotice('Could not load agent activity.'); } }}
+          >
+            <b>◷</b> Agent activity <span>{agentRuns.length}</span>
+          </button>
         </nav>
         <div className="sidebar-bottom">
           <div className="mini-core" />
@@ -914,6 +933,7 @@ export default function App() {
           <button onClick={() => { setTab('documents'); setMobileMoreOpen(false); }}>▤ <span>Documents</span></button>
           <button onClick={() => { setTab('access'); setMobileMoreOpen(false); }}>⌘ <span>Device access</span></button>
           <button onClick={() => { setTab('settings'); setMobileMoreOpen(false); }}>⚙ <span>Intelligence & approvals</span></button>
+          <button onClick={async () => { setTab('activity'); setMobileMoreOpen(false); try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); } catch { setNotice('Could not load agent activity.'); } }}>◷ <span>Agent activity</span></button>
           <button onClick={async () => { await auth.signOut(); location.reload(); }}>↗ <span>Sign out</span></button>
         </div>
       )}
@@ -1130,43 +1150,66 @@ export default function App() {
           </div>
         )}
         {tab === 'research' && (
-          <div className="content-page">
-            <p className="eyebrow">OPEN-WEB INTELLIGENCE</p>
+          <div className="content-page research-page">
+            <p className="eyebrow">OPEN-WEB INTELLIGENCE · SOURCE-GROUNDED</p>
             <h1>Research anything.</h1>
             <p className="muted">
-              Live webpage research is still being migrated. Alpha can already analyze user-selected documents and images.
+              Submit a public HTTPS webpage. Alpha fetches its readable text, treats page content as untrusted, and creates a summary grounded in that source.
             </p>
             <div className="research-form">
               <input
+                type="url"
                 value={url}
                 onChange={event => setUrl(event.target.value)}
-                placeholder="Web research is not connected yet" disabled
+                placeholder="https://example.com/article"
+                onKeyDown={event => { if (event.key === 'Enter') void researchUrl(); }}
               />
-              <button
-                className="primary"
-                disabled
-                onClick={researchUrl}
-              >
-                Analyze ↗
+              <button className="primary" disabled={busy || !url.trim()} onClick={researchUrl}>
+                {busy ? 'Researching…' : 'Analyze ↗'}
               </button>
             </div>
-            {busy && (
-              <div className="empty">
-                Reading the page and preparing a summary…
-              </div>
-            )}
+            <p className="tiny">HTTPS pages only · Maximum 1.5 MB · Public webpages only · No private or local network addresses</p>
+            {busy && <div className="empty">Fetching the page, extracting text and preparing a source-grounded brief…</div>}
             {research && (
               <article className="research-result">
-                <div className="section-line">
-                  <span>RESEARCH BRIEF</span>
-                  <span>WEB SOURCE</span>
-                </div>
+                <div className="section-line"><span>RESEARCH BRIEF</span><span>VERIFIED FETCH · AI SUMMARY</span></div>
+                {researchMeta && <><h2>{researchMeta.title}</h2><a href={researchMeta.url} target="_blank" rel="noreferrer">{researchMeta.url}</a></>}
                 <p>{research}</p>
               </article>
             )}
-            <p className="tiny">
-              Planned feature: source-grounded web research with citations and clear source links.
-            </p>
+            <section className="research-history">
+              <div className="section-line"><span>RECENT RESEARCH</span><span>{researchHistory.length} SAVED</span></div>
+              {researchHistory.length === 0 ? <p className="tiny">Your completed research briefs will appear here.</p> : researchHistory.map(item => (
+                <button className="research-history-row" key={item.id} onClick={() => { setResearch(item.summary); setResearchMeta(item); setUrl(item.url); }}>
+                  <span><strong>{item.title || new URL(item.url).hostname}</strong><small>{new Date(item.createdAt).toLocaleString()}</small></span><b>↗</b>
+                </button>
+              ))}
+            </section>
+          </div>
+        )}
+        {tab === 'activity' && (
+          <div className="content-page activity-page">
+            <p className="eyebrow">AGENT OBSERVABILITY · PRIVATE TO YOUR ACCOUNT</p>
+            <h1>Agent activity.</h1>
+            <p className="muted">A transparent record of Alpha runs, selected agents, outcomes and processing time. No background agent is claimed to be running.</p>
+            <div className="activity-toolbar">
+              <span>{agentRuns.length} recent runs</span>
+              <button className="quiet-button" onClick={async () => { try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); } catch { setNotice('Could not refresh agent activity.'); } }}>↻ Refresh</button>
+            </div>
+            {agentRuns.length === 0 ? <div className="empty">No agent runs have been recorded yet. Start a chat or research a webpage to see Alpha's activity here.</div> : (
+              <div className="activity-list">
+                {agentRuns.map(run => (
+                  <article className="activity-card" key={run.id}>
+                    <span className="activity-orbit">◈</span>
+                    <div className="activity-main">
+                      <div className="activity-title"><strong>{run.agent_id.replace(/_/g, ' ')}</strong><span className={'activity-status ' + run.status}>{run.status}</span></div>
+                      <p>{run.status === 'succeeded' ? 'Run completed successfully' : run.status === 'failed' ? 'Run ended with an error' : 'Run is in progress'}</p>
+                      <small>{new Date(run.started_at).toLocaleString()} · {run.duration_ms ? (run.duration_ms / 1000).toFixed(1) + 's' : '—'} · {run.tool_count} tool steps · {run.input_chars + run.output_chars} characters</small>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         )}
         {tab === 'documents' && (
