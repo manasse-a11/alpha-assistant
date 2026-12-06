@@ -40,6 +40,15 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 
 The D1 migration directory starts with `0001_initial.sql` and then applies `0002_agents_and_skills.sql`. The deploy script is provided for later use; no deployment has been triggered from this branch. The manual test matrix in `tests/tests.json` has been revised to distinguish supported workflows from unavailable integrations.
 
+## Workers AI models and free quota
+
+- Text chat and document structuring: `@cf/zai-org/glm-4.7-flash`.
+- Image questions and visual document reading: `@cf/moondream/moondream3.1-9B-A2B`.
+- Speech-to-text: `@cf/openai/whisper`.
+- These routes use the existing `AI` binding. Alpha does not route to a paid provider when a model is unavailable.
+- Cloudflare documents a Free Workers AI allocation of 10,000 Neurons per day. On the Free plan, requests can fail after that allowance is exhausted until it resets; the project must not upgrade itself or silently switch to paid billing.
+- Raw image and audio bytes are sent to the selected Workers AI model for processing and are not inserted into Alpha's D1 database. Chat text and the resulting assistant response are stored as part of conversation history.
+
 ## Free-tier policy
 
 Use Cloudflare Free services only. Do not configure paid Workers, paid AI, or automatic paid overages. Free quotas can temporarily stop requests when exhausted; the app must report that clearly rather than charge or silently upgrade.
