@@ -1,14 +1,14 @@
 name: Verify Vercel and Supabase migration
 on:
   push:
-    branches: [vercel-supabase-migration]
+    branches: [main]
   pull_request:
-    branches: [vercel-supabase-migration]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: alpha-vercel-supabase-\${{ github.ref }}
+  group: alpha-vercel-supabase-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify:
