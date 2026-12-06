@@ -1151,7 +1151,7 @@ export default function App() {
         {tab === 'research' && (
           <div className="content-page research-page">
             <p className="eyebrow">OPEN-WEB INTELLIGENCE · SOURCE-GROUNDED</p>
-            <h1>Research anything.</h1>
+            <h1>Research a webpage.</h1>
             <p className="muted">
               Submit a public HTTPS webpage. Alpha fetches its readable text, treats page content as untrusted, and creates a summary grounded in that source.
             </p>
