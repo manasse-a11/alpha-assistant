@@ -462,6 +462,11 @@ export async function handleApi(request: Request, env: Env) {
   }
 
   if (request.method === "GET" && path === "/api/notifications") {
+    // On-demand reminder processing replaces the five-minute Cloudflare Cron Trigger.
+    // The app polls this inbox every minute while signed in.
+    const reminderNow = Date.now();
+    await env.DB.prepare("INSERT OR IGNORE INTO notifications (id,user_id,title,body,created_at) SELECT 'reminder:' || id || ':' || remind_at,user_id,'Mission reminder',title,? FROM tasks WHERE done=0 AND remind_at IS NOT NULL AND remind_at<=? ORDER BY remind_at LIMIT 100").bind(reminderNow, reminderNow).run();
+    await env.DB.prepare("UPDATE tasks SET remind_at=NULL,updated_at=? WHERE done=0 AND id IN (SELECT id FROM tasks WHERE done=0 AND remind_at IS NOT NULL AND remind_at<=? ORDER BY remind_at LIMIT 100)").bind(reminderNow, reminderNow).run();
     const rows = await env.DB.prepare(
       "SELECT id,title,body,created_at AS createdAt,read_at AS readAt FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100"
     ).bind(user.id).all();

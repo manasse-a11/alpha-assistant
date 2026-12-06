@@ -84,3 +84,23 @@ create index if not exists auth_attempts_ip_time_idx on public.auth_attempts(ip_
 
 -- Do not expose the Postgres connection string in browser code. The API uses
 -- a private server-side connection and Alpha's existing HttpOnly session cookie.
+
+-- The browser must not access these tables through the Supabase Data API.
+-- The Vercel server uses a private Postgres connection as the project owner.
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+alter table public.users enable row level security;
+alter table public.sessions enable row level security;
+alter table public.chat_messages enable row level security;
+alter table public.memories enable row level security;
+alter table public.tasks enable row level security;
+alter table public.documents enable row level security;
+alter table public.notifications enable row level security;
+alter table public.preferences enable row level security;
+alter table public.approvals enable row level security;
+alter table public.research_runs enable row level security;
+alter table public.agent_runs enable row level security;
+alter table public.agent_schedules enable row level security;
+alter table public.agent_run_events enable row level security;
+alter table public.installed_skills enable row level security;
+alter table public.auth_attempts enable row level security;
