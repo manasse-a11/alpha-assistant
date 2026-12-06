@@ -6,21 +6,21 @@ This branch preserves the original AppDeploy source and starts the Cloudflare mi
 
 - Original application files are preserved on `main`.
 - This branch contains the first Cloudflare Worker, D1 schema, and Workers configuration.
-- Worker endpoints currently include health check, email/password registration and login, logout/session restore, chat history, AI chat, and user-scoped task, memory, notification-inbox, learning-preference, and approval APIs.
+- Worker endpoints currently include health check, email/password registration and login, logout/session restore, chat history, AI chat, and user-scoped task, memory, document-analysis, notification-inbox, learning-preference, and approval APIs.
 - An initial agent registry now classifies chat requests into Alpha Chat, Deep Research, Mission Agent, Document Analyst, Memory Curator, Monitor, Morning Briefing, and Code Assistant.
 - A reviewed starter skills catalog and D1 tables for agent runs, schedules, run events, and approved skills have been added.
 - The OpenJarvis adaptation blueprint maps its main ideas into Alpha's own product and phased delivery plan.
 - Alpha's original colours are retained: background `#050b13`, panel `#091a2a`, text `#dcecf7`, cyan `#45d8ff`, blue `#168cff`, and border `rgba(77, 166, 220, .19)`.
 - The React app now uses a first-party same-origin fetch client; its AppDeploy client dependency has been removed from the frontend source.
 - The agent registry currently selects an agent and provides its instruction profile. The corresponding tools, schedules, skills execution, and full multi-step agent loop are not yet connected.
-- The React app now has first-party email/password registration and login, and connects chat, tasks, memories, notifications, learning suggestions, and approvals to the Worker API. Tasks support list/create/update/complete/delete; memories support list/search/create/delete; notifications support list/mark-read; learning suggestions and approval requests support review decisions.
-- The frontend deliberately loads only migrated endpoints at startup. Documents, research, voice transcription, push delivery, and image understanding remain unavailable until their backend routes are migrated. Push subscription controls currently explain that limitation; unsupported actions are not represented as working.
+- The React app now has first-party email/password registration and login, and connects chat, tasks, memories, text-document analysis, notifications, learning suggestions, and approvals to the Worker API. Tasks support list/create/update/complete/delete; memories support list/search/create/delete; text documents support analyze/list and converting action items into tasks; notifications support list/mark-read; learning suggestions and approval requests support review decisions.
+- The frontend deliberately loads only migrated endpoints at startup. Web research, voice transcription, push delivery, and image understanding remain unavailable until their backend routes are migrated. Image-based document analysis is also unavailable; text documents are supported. Push subscription controls explain the limitation; unsupported actions are not represented as working.
 - The D1 database ID in `wrangler.jsonc` is intentionally a placeholder.
 - No production deployment has been made.
 
 ## Next engineering work
 
-1. Migrate the remaining routes used by `src/App.tsx` to D1 and Workers, including documents, notifications, preferences, approvals, research, voice and image understanding.
+1. Migrate the remaining routes used by `src/App.tsx` to D1 and Workers, including web research, voice transcription, push delivery and image understanding.
 2. Add rate limits, CSRF/origin validation, password-reset and account-recovery policy, and security tests before production.
 3. Implement tool contracts, user approvals, bounded agent loops, skills review/install controls, and scheduled agent execution.
 4. Migrate research and document analysis with reliable citations and safe file handling.
@@ -34,4 +34,4 @@ Use Cloudflare Free services only. Do not configure paid Workers, paid AI, or au
 
 ## Data migration warning
 
-The D1 schema is new and empty. Existing user data remains in the original AppDeploy service until a supported export/import path is established. Do not delete the original app or its data during migration.
+The D1 schema is new and empty. Existing AppDeploy accounts, passwords, conversations, memories, and other data have not been imported. Users will need to create a new Alpha account on the Cloudflare version unless a supported export/import path is established. Do not delete the original app or its data during migration.
