@@ -468,7 +468,7 @@ export default function App() {
       if (imageInputRef.current) imageInputRef.current.value = '';
       setMessages(current => [
         ...current,
-        { role: 'assistant', content: result.data.reply },
+        { role: 'assistant', content: result.data.message?.content || result.data.reply || 'Alpha could not produce a reply.' },
       ]);
       if (result.data.memories) setMemories(result.data.memories);
     } catch (error) {
