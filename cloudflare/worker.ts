@@ -165,8 +165,9 @@ async function handleApi(request: Request, env: Env) {
         questions: Array.isArray(parsed.questions) ? parsed.questions.map((v: unknown) => String(v).slice(0, 600)).slice(0, 20) : [],
         createdAt: Date.now(),
       };
+      const storedReport = { ...report, extractedText: undefined };
       await env.DB.prepare("INSERT INTO documents (id,user_id,filename,source_type,extracted_text,report_json,created_at) VALUES (?,?,?,?,?,?,?)")
-        .bind(report.id, user.id, filename, sourceType, extractedText, JSON.stringify(report), report.createdAt).run();
+        .bind(report.id, user.id, filename, sourceType, extractedText, JSON.stringify(storedReport), report.createdAt).run();
       return json({ report }, 201);
     } catch {
       return json({ error: "Document analysis could not be completed. Please try a smaller or clearer text document." }, 503);
