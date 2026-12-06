@@ -125,6 +125,12 @@ async function hasExceededRunLimit(env: Env, userId: string, agentId: string, li
   return Number(row?.count || 0) >= limit;
 }
 
+async function hasExceededChatLimit(env: Env, userId: string) {
+  const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM agent_runs WHERE user_id=? AND agent_id!='voice_transcription' AND started_at>?")
+    .bind(userId, Date.now() - 60 * 1000).first<{ count: number }>();
+  return Number(row?.count || 0) >= 30;
+}
+
 function json(data: unknown, status = 200, headers: HeadersInit = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -556,7 +562,7 @@ async function handleApi(request: Request, env: Env) {
     const message = String(body?.message || "").trim();
     const imageInput = body?.image;
     if ((!message && !imageInput) || message.length > 12000) return json({ error: "Enter a message of up to 12,000 characters or attach an image." }, 400);
-    if (await hasExceededRunLimit(env, user.id, "simple", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "deep_research", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "mission", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "document_analyst", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "memory_curator", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "monitor", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "morning_digest", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "code_assistant", 30, 60 * 1000)) {
+    if (await hasExceededChatLimit(env, user.id)) {
       return json({ error: "Alpha is limited to 30 AI chat runs per minute on this account to protect the free daily allowance. Please slow down and try again." }, 429);
     }
     const history = await env.DB.prepare("SELECT role,content FROM chat_messages WHERE user_id=? ORDER BY created_at DESC LIMIT 12")
