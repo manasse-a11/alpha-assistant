@@ -182,6 +182,43 @@ export async function handleApi(request: Request, env: Env) {
   }
   if (request.method === "GET" && path === "/api/health") { await env.DB.prepare("SELECT 1 AS ok").first(); return json({ ok: true, service: "alpha-vercel-supabase" }); }
 
+
+  if (request.method === "POST" && path === "/api/auth/google") {
+    const body = await request.json().catch(() => null) as any;
+    const credential = String(body?.credential || "");
+    if (!credential || credential.length > 10000) return json({ error: "Google sign-in credential is missing or invalid." }, 400);
+    const clientId = "1022828826597-a83fg4hkidfm0b40kf2hi71qb3aqb7ms.apps.googleusercontent.com";
+    const verification = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(credential));
+    if (!verification.ok) return json({ error: "Google could not verify this sign-in. Please try again." }, 401);
+    const claims = await verification.json() as any;
+    const verifiedEmail = claims.email_verified === true || claims.email_verified === "true";
+    if (claims.aud !== clientId || !["accounts.google.com", "https://accounts.google.com"].includes(claims.iss) ||
+        !verifiedEmail || typeof claims.email !== "string" || Number(claims.exp) * 1000 <= Date.now()) {
+      return json({ error: "The Google account could not be verified for Alpha." }, 401);
+    }
+    const email = claims.email.trim().toLowerCase();
+    const name = String(claims.name || claims.given_name || "").trim().slice(0, 80);
+    let row = await env.DB.prepare("SELECT id,email,name FROM users WHERE email=?").bind(email)
+      .first<{ id: string; email: string; name: string | null }>();
+    if (!row) {
+      const accountCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM users").first<{ count: number }>();
+      if (Number(accountCount?.count || 0) > 0) {
+        return json({ error: "Alpha is private to its first account. Use the Google account matching your existing Alpha account." }, 403);
+      }
+      const id = crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO users (id,email,name,password_hash,created_at) VALUES (?,?,?,?,?)")
+        .bind(id, email, name || null, null, Date.now()).run();
+      row = { id, email, name: name || null };
+    }
+    const token = randomToken();
+    const expires = Date.now() + SESSION_DAYS * 86400000;
+    await env.DB.prepare("INSERT INTO sessions (id_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)")
+      .bind(await sha256(token), row.id, expires, Date.now()).run();
+    return json({ user: { userId: row.id, email: row.email, name: row.name || undefined } }, 200, {
+      "set-cookie": "alpha_session=" + token + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=" + SESSION_DAYS * 86400,
+    });
+  }
+
   if (request.method === "POST" && path === "/api/auth/register") {
     const body = await request.json().catch(() => null) as any;
     const email = String(body?.email || "").trim().toLowerCase();
@@ -226,12 +263,13 @@ export async function handleApi(request: Request, env: Env) {
       return json({ error: "Too many sign-in attempts. Wait 15 minutes before trying again." }, 429);
     }
     const row = await env.DB.prepare("SELECT id,email,name,password_hash FROM users WHERE email=?")
-      .bind(email).first<{ id: string; email: string; name: string | null; password_hash: string }>();
+      .bind(email).first<{ id: string; email: string; name: string | null; password_hash: string | null }>();
     if (!row) {
       await env.DB.prepare("INSERT INTO auth_attempts (id,email,ip_hash,created_at) VALUES (?,?,?,?)")
         .bind(crypto.randomUUID(), email, ipHash, Date.now()).run();
       return json({ error: "Email or password is incorrect." }, 401);
     }
+    if (!row.password_hash) return json({ error: "This account uses Google sign-in. Choose Continue with Google." }, 401);
     const [salt, stored] = row.password_hash.split(":");
     const actual = await passwordHash(password, salt);
     if (actual !== stored) {
