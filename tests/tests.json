@@ -9,16 +9,21 @@
       "authenticated text chat",
       "selected-image Q&A",
       "chat history persistence",
-      "same-origin API requests"
+      "same-origin API requests",
+      "first-account-only registration",
+      "failed sign-in rate limiting",
+      "private cookie session"
     ],
     "steps": [
+      "Create the first Alpha account; verify a second new registration is rejected",
       "Create a new Alpha account",
       "Send a short text question",
       "Attach a selected JPG, PNG or WebP image and ask a question about it",
       "Refresh the page and verify text and assistant responses are restored",
-      "Sign out and sign back in"
+      "Sign out and sign back in",
+      "Submit eight incorrect sign-in attempts within 15 minutes and verify further attempts are temporarily blocked"
     ],
-    "expected": "Text and image-assisted conversations persist for the signed-in user. Raw image bytes are processed by Workers AI and are not written to D1."
+    "expected": "The first account can authenticate and text/image conversations persist for that user. Later registrations are closed. Failed sign-ins are rate-limited per email or hashed client IP. Password recovery is not implemented yet."
   },
   {
     "name": "Missions and personal memory",
