@@ -1004,8 +1004,8 @@ export default function App() {
               <input ref={imageInputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setSelectedImage(event.target.files?.[0] || null)} />
               <div className="composer-footer">
                 <div className="composer-tools">
-                  <button className="tool-button" disabled title="Image understanding is being migrated">▧ Images soon</button>
-                  {recording ? <button className="tool-button recording" onClick={stopVoiceCapture}>■ Stop</button> : <button className="tool-button" disabled title="Audio transcription is being migrated">● Voice soon</button>}
+                  <button className="tool-button" onClick={() => imageInputRef.current?.click()} disabled title="Image understanding is being migrated">▧ Images soon</button>
+                  {recording ? <button className="tool-button recording" onClick={stopVoiceCapture}>■ Stop</button> : <button className="tool-button" onClick={startVoiceCapture} disabled title="Audio transcription is being migrated">● Voice soon</button>}
                 </div>
                 <span>SHIFT + ENTER FOR NEW LINE</span>
                 <button
@@ -1175,7 +1175,7 @@ export default function App() {
           <div className="content-page document-page">
             <p className="eyebrow">DOCUMENT INTELLIGENCE · PRIVATE WORKSPACE</p>
             <h1>Understand your files.</h1>
-            <p className="muted">Upload PDF, Word, Excel, CSV, text, structured data or a page image. Alpha extracts the main ideas and action items, then saves a searchable report to your private library.</p>
+            <p className="muted">Upload PDF, Word, Excel, CSV or text files. Alpha extracts the main ideas and action items, then saves a searchable report to your private library. Image-based analysis is not connected yet.</p>
             <div className="document-upload">
               <input
                 ref={documentInputRef}
@@ -1255,7 +1255,7 @@ export default function App() {
               <div style={{ minWidth: 0, flex: 1 }}>
                 <strong>Live screen sharing · click to grant</strong>
                 <p>Press Share screen and choose a screen, window or tab in the browser permission prompt. The preview stays in this browser session and can be stopped at any time. Sending a captured frame for AI analysis is not connected yet. Phone support varies.</p>
-                {!screenSharing ? <button className="primary" onClick={startScreenShare}>Share screen ↗</button> : <><video ref={screenVideoRef} autoPlay muted playsInline style={{ display: 'block', width: '100%', maxHeight: 240, margin: '10px 0', borderRadius: 10, background: '#02070b', objectFit: 'contain' }} /><button className="primary" disabled title="Visual understanding is being migrated">Frame analysis coming soon</button> <button className="quiet-button" onClick={stopScreenShare}>Stop sharing</button></>}
+                {!screenSharing ? <button className="primary" onClick={startScreenShare}>Share screen ↗</button> : <><video ref={screenVideoRef} autoPlay muted playsInline style={{ display: 'block', width: '100%', maxHeight: 240, margin: '10px 0', borderRadius: 10, background: '#02070b', objectFit: 'contain' }} /><button className="primary" onClick={inspectSharedScreen} disabled title="Visual understanding is being migrated">Frame analysis coming soon</button> <button className="quiet-button" onClick={stopScreenShare}>Stop sharing</button></>}
               </div>
             </div>
             <div className="access-card">
