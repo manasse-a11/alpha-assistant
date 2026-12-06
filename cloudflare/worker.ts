@@ -44,7 +44,7 @@ function isPublicResearchUrl(raw: string) {
   const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   if (!host.includes(".") || host.includes(":") || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return null;
   if (/^(10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) return null;
-  if (host.includes(":") || /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host)) return null;
+  if (host.includes(":") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return null;
   parsed.hash = "";
   return parsed;
 }
