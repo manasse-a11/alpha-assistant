@@ -198,3 +198,31 @@ nav {
   color: var(--cyan);
 }
 .sidebar-bottom {
+
+/* First-party Alpha account form */
+.auth-field {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 13px 14px;
+  color: #dcecf7;
+  background: rgba(5, 17, 29, .92);
+  border: 1px solid rgba(77, 166, 220, .3);
+  border-radius: 9px;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.auth-field::placeholder { color: #7894aa; }
+.auth-field:focus {
+  border-color: #45d8ff;
+  box-shadow: 0 0 0 3px rgba(69, 216, 255, .1);
+}
+.auth-switch {
+  width: 100%;
+  margin-top: 8px;
+  color: #8fb4c8;
+  background: transparent;
+  border: 1px solid rgba(77, 166, 220, .19);
+  border-radius: 9px;
+  padding: 11px 14px;
+}
