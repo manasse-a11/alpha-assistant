@@ -1,0 +1,19 @@
+{
+  "name": "Alpha — Personal Intelligence",
+  "short_name": "Alpha",
+  "description": "Your personal AI assistant for conversations, missions, memory and notifications.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050b13",
+  "theme_color": "#050b13",
+  "icons": [
+    {
+      "src": "./alpha-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
