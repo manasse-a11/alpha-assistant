@@ -26,6 +26,7 @@ type Mission = { id: string; title: string; done: boolean; createdAt: number; re
 type DocumentReport = { id: string; filename: string; sourceType?: string; extractedText?: string; title: string; summary: string; keyPoints: string[]; actionItems: string[]; questions: string[]; createdAt: number };
 type NotificationItem = { id: string; title: string; body: string; createdAt: number; readAt?: number };
 type AgentRun = { id: string; agent_id: string; status: string; started_at: number; finished_at?: number; duration_ms?: number; input_chars: number; output_chars: number; tool_count: number; error_code?: string };
+type AgentEvent = { id: string; runId: string; eventType: string; toolName?: string; durationMs?: number; success?: number; summary?: string; createdAt: number };
 type ResearchItem = { id: string; title: string; url: string; summary: string; createdAt: number };
 type WakeRecognition = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: any) => void) | null; onerror: ((event: any) => void) | null; onend: (() => void) | null; start: () => void; stop: () => void };
 
@@ -53,6 +54,7 @@ export default function App() {
   const [researchMeta, setResearchMeta] = useState<ResearchItem | null>(null);
   const [researchHistory, setResearchHistory] = useState<ResearchItem[]>([]);
   const [agentRuns, setAgentRuns] = useState<AgentRun[]>([]);
+  const [agentEvents, setAgentEvents] = useState<AgentEvent[]>([]);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<'chat' | 'missions' | 'notifications' | 'memory' | 'research' | 'documents' | 'access' | 'settings' | 'activity'>('chat');
   const [missions, setMissions] = useState<Mission[]>([]);
@@ -153,6 +155,7 @@ export default function App() {
             setNotificationItems(notificationList.data.notifications || []);
             setDocuments(docList.data.documents || []);
             setAgentRuns(activity.data.runs || []);
+            setAgentEvents(activity.data.events || []);
             setResearchHistory(researchList.data.research || []);
           } catch {
             setNotice(
@@ -768,7 +771,7 @@ export default function App() {
       setResearch(item.summary);
       setResearchMeta(item);
       setResearchHistory(current => [item, ...current.filter(entry => entry.id !== item.id)].slice(0, 30));
-      void api.get('/api/agents/activity').then(activity => setAgentRuns(activity.data.runs || [])).catch(() => undefined);
+      void api.get('/api/agents/activity').then(activity => { setAgentRuns(activity.data.runs || []); setAgentEvents(activity.data.events || []); }).catch(() => undefined);
     } catch (error) {
       setNotice(
         error instanceof Error
@@ -889,7 +892,7 @@ export default function App() {
           </button>
           <button
             className={tab === 'activity' ? 'nav-item active' : 'nav-item'}
-            onClick={async () => { setTab('activity'); try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); } catch { setNotice('Could not load agent activity.'); } }}
+            onClick={async () => { setTab('activity'); try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); setAgentEvents(result.data.events || []); } catch { setNotice('Could not load agent activity.'); } }}
           >
             <b>◷</b> Agent activity <span>{agentRuns.length}</span>
           </button>
@@ -1196,7 +1199,7 @@ export default function App() {
               <span>{agentRuns.length} recent runs</span>
               <button className="quiet-button" onClick={async () => { try { const result = await api.get('/api/agents/activity'); setAgentRuns(result.data.runs || []); } catch { setNotice('Could not refresh agent activity.'); } }}>↻ Refresh</button>
             </div>
-            {agentRuns.length === 0 ? <div className="empty">No agent runs have been recorded yet. Start a chat or research a webpage to see Alpha's activity here.</div> : (
+            {agentRuns.length === 0 ? <div className="empty">No agent runs have been recorded yet. Chat, research, document analysis or voice transcription will appear here.</div> : (
               <div className="activity-list">
                 {agentRuns.map(run => (
                   <article className="activity-card" key={run.id}>
@@ -1205,6 +1208,9 @@ export default function App() {
                       <div className="activity-title"><strong>{run.agent_id.replace(/_/g, ' ')}</strong><span className={'activity-status ' + run.status}>{run.status}</span></div>
                       <p>{run.status === 'succeeded' ? 'Run completed successfully' : run.status === 'failed' ? 'Run ended with an error' : 'Run is in progress'}</p>
                       <small>{new Date(run.started_at).toLocaleString()} · {run.duration_ms ? (run.duration_ms / 1000).toFixed(1) + 's' : '—'} · {run.tool_count} tool steps · {run.input_chars + run.output_chars} characters</small>
+                      {agentEvents.filter(event => event.runId === run.id).map(event => (
+                        <div className="activity-event" key={event.id}><span>↳ {event.eventType.replace(/_/g, ' ')}</span><small>{event.summary || event.toolName || 'Activity recorded'}</small></div>
+                      ))}
                     </div>
                   </article>
                 ))}
