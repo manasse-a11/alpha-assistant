@@ -35,16 +35,22 @@
       "priority and project labels",
       "active and completed filters",
       "mission completion and deletion",
-      "memory create/search/delete"
+      "memory create/search/delete",
+      "scheduled in-app reminders",
+      "reminder cancellation when mission is completed"
     ],
     "steps": [
       "Create a mission with a title, priority and project",
       "Edit its title and priority",
       "Complete and delete a test mission",
       "Save a personal memory and search for a unique phrase",
-      "Delete the test memory"
+      "Delete the test memory",
+      "Create a mission with a reminder at least six minutes in the future",
+      "Keep Alpha open and wait for the five-minute cron interval; verify the reminder appears in Notifications",
+      "Mark the reminder read and verify it remains in history",
+      "Complete a mission with a future reminder and verify no later reminder is delivered"
     ],
-    "expected": "Task and memory changes persist for the signed-in account. Reminder timestamps may be stored, but scheduled reminder delivery is not implemented yet."
+    "expected": "Task and memory changes persist for the signed-in account. Due reminders are claimed once by the Cloudflare scheduled handler and delivered to the in-app inbox; push alerts are not sent."
   },
   {
     "name": "Text and image document analysis",
@@ -122,13 +128,15 @@
       "mark notification read",
       "learning suggestion approval/rejection",
       "approval request decision",
-      "approval does not execute an external action"
+      "approval does not execute an external action",
+      "60-second inbox polling while Alpha is open"
     ],
     "steps": [
       "Open Notifications and verify the inbox loads",
       "If a test notification exists, mark it read",
       "Review a pending learning suggestion if present",
-      "Review an approval request if present"
+      "Review an approval request if present",
+      "Keep Alpha open and verify newly delivered reminders appear without a full page reload"
     ],
     "expected": "Inbox and decisions are scoped to the signed-in user. Empty lists are valid; approvals record a decision but do not execute external actions."
   },
