@@ -119,6 +119,12 @@ async function describeImage(env: Env, data: string, mimeType: string, question:
   return answer;
 }
 
+async function hasExceededRunLimit(env: Env, userId: string, agentId: string, limit: number, windowMs: number) {
+  const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM agent_runs WHERE user_id=? AND agent_id=? AND started_at>?")
+    .bind(userId, agentId, Date.now() - windowMs).first<{ count: number }>();
+  return Number(row?.count || 0) >= limit;
+}
+
 function json(data: unknown, status = 200, headers: HeadersInit = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -234,6 +240,9 @@ async function handleApi(request: Request, env: Env) {
     const body = await request.json().catch(() => null) as any;
     const rawUrl = String(body?.url || "").trim();
     if (!rawUrl || rawUrl.length > 2048) return json({ error: "Enter a webpage URL under 2,048 characters." }, 400);
+    if (await hasExceededRunLimit(env, user.id, "deep_research", 5, 10 * 60 * 1000)) {
+      return json({ error: "Research is limited to five runs every ten minutes on this account to protect the free AI allowance. Please try again later." }, 429);
+    }
     const startedAt = Date.now();
     const runId = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO agent_runs (id,user_id,agent_id,status,started_at,model_id,input_chars,tool_count) VALUES (?,?,?,?,?,?,?,?)")
@@ -298,12 +307,28 @@ async function handleApi(request: Request, env: Env) {
     if (!allowedAudio.includes(mimeType) || !validBase64(audio?.data, 2 * 1024 * 1024)) {
       return json({ error: "Choose a supported audio file smaller than 2 MB." }, 400);
     }
+    if (await hasExceededRunLimit(env, user.id, "voice_transcription", 10, 60 * 1000)) {
+      return json({ error: "Voice transcription is limited to ten clips per minute on this account to protect the free AI allowance." }, 429);
+    }
+    const voiceRunId = crypto.randomUUID();
+    const voiceStartedAt = Date.now();
+    await env.DB.prepare("INSERT INTO agent_runs (id,user_id,agent_id,status,started_at,model_id,input_chars,tool_count) VALUES (?,?,?,?,?,?,?,?)")
+      .bind(voiceRunId, user.id, "voice_transcription", "started", voiceStartedAt, SPEECH_MODEL, audio.data.length, 1).run();
     try {
       const result = await env.AI.run(SPEECH_MODEL, { audio: audio.data, task: "transcribe" });
       const transcript = String(result?.text || "").trim();
-      if (!transcript) return json({ error: "No clear speech was detected in that recording." }, 422);
+      if (!transcript) throw new Error("No clear speech was detected in that recording.");
+      const voiceFinishedAt = Date.now();
+      await env.DB.prepare("UPDATE agent_runs SET status='succeeded',finished_at=?,duration_ms=?,output_chars=? WHERE id=? AND user_id=?")
+        .bind(voiceFinishedAt, voiceFinishedAt - voiceStartedAt, transcript.length, voiceRunId, user.id).run();
       return json({ transcript, wordCount: Number(result?.word_count || transcript.split(/\s+/).length) });
-    } catch {
+    } catch (error) {
+      const voiceFinishedAt = Date.now();
+      await env.DB.prepare("UPDATE agent_runs SET status='failed',finished_at=?,duration_ms=?,error_code='transcription_failed' WHERE id=? AND user_id=?")
+        .bind(voiceFinishedAt, voiceFinishedAt - voiceStartedAt, voiceRunId, user.id).run();
+      if (error instanceof Error && error.message === "No clear speech was detected in that recording.") {
+        return json({ error: error.message }, 422);
+      }
       return json({ error: "Cloudflare speech recognition is temporarily unavailable or its free daily allowance has been reached. No paid service was used." }, 503);
     }
   }
@@ -531,6 +556,9 @@ async function handleApi(request: Request, env: Env) {
     const message = String(body?.message || "").trim();
     const imageInput = body?.image;
     if ((!message && !imageInput) || message.length > 12000) return json({ error: "Enter a message of up to 12,000 characters or attach an image." }, 400);
+    if (await hasExceededRunLimit(env, user.id, "simple", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "deep_research", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "mission", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "document_analyst", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "memory_curator", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "monitor", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "morning_digest", 30, 60 * 1000) || await hasExceededRunLimit(env, user.id, "code_assistant", 30, 60 * 1000)) {
+      return json({ error: "Alpha is limited to 30 AI chat runs per minute on this account to protect the free daily allowance. Please slow down and try again." }, 429);
+    }
     const history = await env.DB.prepare("SELECT role,content FROM chat_messages WHERE user_id=? ORDER BY created_at DESC LIMIT 12")
       .bind(user.id).all<{ role: "user" | "assistant"; content: string }>();
     const agent = selectAgent(message || "image understanding");
