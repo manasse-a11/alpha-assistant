@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getDatabase } from "../server/supabase-db";
-import { runGemini } from "../server/gemini";
-import { handleApi } from "../cloudflare/worker";
+import { getDatabase } from "../server/supabase-db.js";
+import { runGemini } from "../server/gemini.js";
+import { handleApi } from "../cloudflare/worker.js";
 
 export const config = { maxDuration: 60, bodyParser: { sizeLimit: "8mb" } };
 
