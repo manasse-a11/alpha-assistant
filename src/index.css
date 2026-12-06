@@ -363,3 +363,21 @@ p { line-height: 1.65; }
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   body::before,body::after { animation: none !important; }
 }
+
+
+/* Section-specific visual treatment */
+.mission-page .mission-overview { position: relative; overflow: hidden; }
+.mission-page .mission-overview::after {
+  content: ''; position: absolute; width: 220px; height: 220px; right: -70px; top: -120px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle,#45d8ff16,transparent 68%);
+}
+.document-page .document-upload {
+  background-image: linear-gradient(rgba(69,216,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(69,216,255,.025) 1px,transparent 1px),linear-gradient(145deg,rgba(12,31,47,.94),rgba(7,18,29,.96));
+  background-size: 24px 24px,24px 24px,100% 100%;
+}
+.document-page .document-report { position: relative; overflow: hidden; }
+.document-page .document-report::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg,var(--cyan),transparent 78%);
+}
