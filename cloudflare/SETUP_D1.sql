@@ -4,8 +4,6 @@
 -- All schema statements are idempotent (IF NOT EXISTS), so Wrangler can
 -- subsequently apply and record the original migrations safely.
 
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
