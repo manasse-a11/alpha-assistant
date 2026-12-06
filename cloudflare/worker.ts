@@ -213,8 +213,12 @@ async function handleApi(request: Request, env: Env) {
     const body = await request.json().catch(() => null) as any;
     const email = String(body?.email || "").trim().toLowerCase();
     const password = String(body?.password || "");
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254 || password.length > 200) {
+      return json({ error: "Enter a valid email and password." }, 400);
+    }
     const ipHash = await sha256(request.headers.get("CF-Connecting-IP") || "unknown-client");
     const since = Date.now() - 15 * 60 * 1000;
+    await env.DB.prepare("DELETE FROM auth_attempts WHERE created_at<?").bind(Date.now() - 24 * 60 * 60 * 1000).run();
     const attempts = await env.DB.prepare("SELECT COUNT(*) AS count FROM auth_attempts WHERE (email=? OR ip_hash=?) AND created_at>?")
       .bind(email, ipHash, since).first<{ count: number }>();
     if (Number(attempts?.count || 0) >= 8) {
