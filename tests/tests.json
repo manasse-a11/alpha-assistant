@@ -1,43 +1,156 @@
 [
   {
-    "name": "Private chat, image understanding and hybrid routing",
-    "sanity": true,
-    "viewport": "mobile",
-    "covers": ["authentication", "private chat", "hybrid AI response", "conversation persistence", "image recognition", "user-selected image uploads", "approval-first policy"],
-    "description": "Verifies Alpha's authenticated core conversation and image workflow.",
-    "steps": ["Sign in to Alpha", "Send a short question", "Attach a selected image and ask Alpha to describe it", "Refresh the page"],
-    "expected": "The response uses the selected image, chat history persists, and Alpha does not claim ungranted device access."
+    "name": "Account registration, login, text and image chat",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "email/password registration",
+      "login and logout",
+      "authenticated text chat",
+      "selected-image Q&A",
+      "chat history persistence",
+      "same-origin API requests",
+      "first-account-only registration",
+      "failed sign-in rate limiting",
+      "private cookie session"
+    ],
+    "steps": [
+      "Create the first Alpha account; verify a second new registration is rejected",
+      "Create a new Alpha account",
+      "Send a short text question",
+      "Attach a selected JPG, PNG or WebP image and ask a question about it",
+      "Refresh the page and verify text and assistant responses are restored",
+      "Sign out and sign back in",
+      "Submit eight incorrect sign-in attempts within 15 minutes and verify further attempts are temporarily blocked"
+    ],
+    "expected": "The first account can authenticate and text/image conversations persist for that user. Later registrations are closed. Failed sign-ins are rate-limited per email or hashed client IP. Password recovery is not implemented yet."
   },
   {
-    "name": "Manage missions, priorities and reminders",
-    "viewport": "mobile",
-    "covers": ["mission creation", "mission editing", "priority and project labels", "active and completed filters", "scheduled reminder persistence", "five-minute reminder cron", "mission completion and deletion"],
-    "description": "Verifies mission management and scheduled reminders.",
-    "steps": ["Create a mission with a future reminder, High priority and a project label", "Edit its title and priority", "Filter active missions", "Complete and delete a test mission"],
-    "expected": "Mission details persist and due reminders create an Alpha notification."
+    "name": "Missions and personal memory",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "mission creation",
+      "mission editing",
+      "priority and project labels",
+      "active and completed filters",
+      "mission completion and deletion",
+      "memory create/search/delete",
+      "scheduled in-app reminders",
+      "reminder cancellation when mission is completed"
+    ],
+    "steps": [
+      "Create a mission with a title, priority and project",
+      "Edit its title and priority",
+      "Complete and delete a test mission",
+      "Save a personal memory and search for a unique phrase",
+      "Delete the test memory",
+      "Create a mission with a reminder at least six minutes in the future",
+      "Keep Alpha open and wait for the five-minute cron interval; verify the reminder appears in Notifications",
+      "Mark the reminder read and verify it remains in history",
+      "Complete a mission with a future reminder and verify no later reminder is delivered"
+    ],
+    "expected": "Task and memory changes persist for the signed-in account. Due reminders are claimed once by the Cloudflare scheduled handler and delivered to the in-app inbox; push alerts are not sent."
   },
   {
-    "name": "Analyze, search and convert document action items",
-    "viewport": "mobile",
-    "covers": ["PDF text extraction", "DOCX text extraction", "XLSX and XLS sheet extraction", "text and image document analysis", "structured AI extraction", "private document history", "document library search", "document action item to mission conversion"],
-    "description": "Verifies supported document formats are extracted, analyzed, searchable and convertible into missions.",
-    "steps": ["Upload a small text or PDF brief", "Analyze and save the report", "Search the document library for a phrase in its title or summary", "Add one extracted action item to Missions", "Refresh and reopen the saved report"],
-    "expected": "The report is searchable and persists, and the selected action item appears as a mission."
+    "name": "Text and image document analysis",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "PDF text extraction",
+      "DOCX text extraction",
+      "XLSX and CSV extraction",
+      "image document understanding",
+      "private document history",
+      "document action item to mission conversion"
+    ],
+    "steps": [
+      "Upload a small PDF or Word document and analyze it",
+      "Upload a JPG or PNG document image and analyze it",
+      "Reopen each report from document history",
+      "Add one extracted action item to Missions when available",
+      "Refresh and verify saved reports and missions",
+      "Open Agent activity and verify the Document Analyst run is recorded"
+    ],
+    "expected": "Text-based and image-based document reports persist. Image understanding uses Cloudflare Workers AI; raw image bytes are not written to D1."
   },
   {
-    "name": "Explicit device permissions and audio transcription",
+    "name": "Voice transcription and device permissions",
+    "status": "ready_for_manual_testing",
     "viewport": "mobile",
-    "covers": ["user-initiated screen sharing", "screen share stop control", "single-frame screen inspection", "selected audio clip transcription", "permission capability disclosure", "no cross-app media access claims"],
-    "description": "Verifies screen capture starts only from a user click and audio analysis uses a user-selected clip.",
-    "steps": ["Open Device access", "Press Share screen and approve a browser source if supported", "Inspect a current frame and verify it is queued in chat", "Stop sharing", "Choose a supported audio clip under 2 MB"],
-    "expected": "The browser permission prompt controls screen access, the user can stop the stream, and selected audio is transcribed for review without claiming access to other apps."
+    "covers": [
+      "user-started voice recording",
+      "selected audio clip transcription",
+      "Whisper transcription",
+      "screen sharing",
+      "single-frame screen analysis",
+      "foreground wake phrase limitations"
+    ],
+    "steps": [
+      "Open Device access",
+      "Record a short voice note and review the transcript in the composer",
+      "Choose an audio clip under 2 MB and verify its transcript",
+      "If supported, start screen sharing, inspect a frame, and stop sharing",
+      "Review microphone and wake phrase controls",
+      "Open Agent activity and verify the transcription run and completion event are recorded"
+    ],
+    "expected": "Voice input requires an explicit user action and transcripts are returned for review before sending. Screen capture is user initiated. Raw audio/image data is not stored in Alpha's D1 database."
   },
   {
-    "name": "Voice, notifications, memory and approval controls",
-    "viewport": "mobile",
-    "covers": ["microphone permission", "voice transcription", "speech playback", "wake phrase foreground limitation", "notification inbox and read state", "user-controlled memory", "approval queue and non-execution"],
-    "description": "Verifies voice and user-governed personal data features remain available.",
-    "steps": ["Record and transcribe a short voice note", "Listen to an Alpha reply", "Open Notifications and mark an alert read", "Save and search a memory", "Review a pending approval"],
-    "expected": "Voice, notification and memory workflows function, and an approval decision is recorded without falsely executing an external action."
+    "name": "Public webpage research and source history",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "public HTTPS webpage fetch",
+      "redirect revalidation",
+      "HTML-only extraction",
+      "source-grounded summary",
+      "per-user research history",
+      "research agent activity"
+    ],
+    "steps": [
+      "Open Web research",
+      "Submit a known public HTTPS article URL",
+      "Verify Alpha shows a page title, original URL and concise summary",
+      "Refresh the page and verify the brief appears in Recent research",
+      "Open Agent activity and verify the Deep Research run is recorded",
+      "Try an HTTP URL and a localhost URL and verify both are rejected",
+      "Review the activity event under the research run"
+    ],
+    "expected": "Only public HTTPS HTML pages are fetched. Redirects are revalidated, direct IP addresses and local hosts are rejected, page bodies are capped at 1.5 MB, and research history is scoped to the signed-in user."
+  },
+  {
+    "name": "Notifications and approval controls",
+    "status": "ready_for_manual_testing",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "notification inbox",
+      "mark notification read",
+      "learning suggestion approval/rejection",
+      "approval request decision",
+      "approval does not execute an external action",
+      "60-second inbox polling while Alpha is open"
+    ],
+    "steps": [
+      "Open Notifications and verify the inbox loads",
+      "If a test notification exists, mark it read",
+      "Review a pending learning suggestion if present",
+      "Review an approval request if present",
+      "Keep Alpha open and verify newly delivered reminders appear without a full page reload"
+    ],
+    "expected": "Inbox and decisions are scoped to the signed-in user. Empty lists are valid; approvals record a decision but do not execute external actions."
+  },
+  {
+    "name": "Known unavailable integrations",
+    "status": "expected_unavailable",
+    "viewport": "mobile and desktop",
+    "covers": [
+      "push notification delivery",
+      "scheduled agent execution"
+    ],
+    "steps": [
+      "Inspect the notification capability and agent schedule status"
+    ],
+    "expected": "Push delivery and scheduled agent execution are not implemented. Alpha does not claim background agents are running."
   }
 ]

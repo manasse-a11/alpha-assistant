@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "alpha-assistant",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-06",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "alpha-db",
+      "database_id": "02229647-3767-4c31-a4b4-0ef190bf471c",
+      "migrations_dir": "cloudflare/migrations"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
+  "workers_dev": true
+}

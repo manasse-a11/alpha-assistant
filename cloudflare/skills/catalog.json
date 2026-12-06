@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "standard": "Agent Skills compatible metadata; reviewed Alpha skill format",
+  "installationPolicy": "manual-review-and-explicit-user-confirmation",
+  "skills": [
+    {
+      "id": "research-planner",
+      "name": "Research Planner",
+      "description": "Break a research question into focused subquestions and a source plan.",
+      "agent": "deep_research",
+      "tools": [
+        "web_search",
+        "web_open",
+        "document_search"
+      ],
+      "permissions": [
+        "read_public_web",
+        "read_user_selected_documents"
+      ],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "source-checker",
+      "name": "Source Checker",
+      "description": "Check whether cited sources support the claims attributed to them.",
+      "agent": "deep_research",
+      "tools": [
+        "web_open"
+      ],
+      "permissions": [
+        "read_public_web"
+      ],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "mission-planner",
+      "name": "Mission Planner",
+      "description": "Turn a goal into prioritized tasks and measurable milestones.",
+      "agent": "mission",
+      "tools": [
+        "tasks"
+      ],
+      "permissions": [
+        "read_tasks",
+        "write_tasks"
+      ],
+      "sideEffects": true,
+      "confirmation": "before_creating_or_changing_tasks",
+      "enabledByDefault": true
+    },
+    {
+      "id": "document-brief",
+      "name": "Document Brief",
+      "description": "Summarize a user-selected document and extract key points and action items.",
+      "agent": "document_analyst",
+      "tools": [
+        "document_read",
+        "document_search"
+      ],
+      "permissions": [
+        "read_user_selected_documents"
+      ],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "memory-organizer",
+      "name": "Memory Organizer",
+      "description": "Suggest categories and concise summaries for user-approved memories.",
+      "agent": "memory_curator",
+      "tools": [
+        "memory_search",
+        "memory_save",
+        "memory_delete"
+      ],
+      "permissions": [
+        "read_memories",
+        "write_memories"
+      ],
+      "sideEffects": true,
+      "confirmation": "before_saving_or_deleting",
+      "enabledByDefault": true
+    },
+    {
+      "id": "code-review",
+      "name": "Code Review",
+      "description": "Review code for correctness, maintainability, and security without executing it.",
+      "agent": "code_assistant",
+      "tools": [
+        "repository_read",
+        "code_review"
+      ],
+      "permissions": [
+        "read_user_selected_repository"
+      ],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "quick-calculator",
+      "name": "Quick Calculator",
+      "description": "Evaluate a bounded arithmetic expression locally and show the steps when useful.",
+      "agent": "simple",
+      "tools": [
+        "safe_calculator"
+      ],
+      "permissions": [
+        "local_compute"
+      ],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "time-and-date",
+      "name": "Time and Date Helper",
+      "description": "Explain dates, time zones, durations and calendar arithmetic without an external provider.",
+      "agent": "simple",
+      "tools": [
+        "time_date"
+      ],
+      "permissions": [
+        "local_time"
+      ],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "voice-companion",
+      "name": "Voice Companion",
+      "description": "Support explicit user-started speech input and spoken replies, with a visible listening state and immediate stop control.",
+      "agent": "simple",
+      "tools": [
+        "voice_input",
+        "speech_output"
+      ],
+      "permissions": [
+        "microphone_only_when_started",
+        "audio_output"
+      ],
+      "sideEffects": false,
+      "enabledByDefault": false
+    },
+    {
+      "id": "approval-ledger",
+      "name": "Approval Ledger",
+      "description": "Keep a user-readable record of proposed actions, approvals, rejections and outcomes.",
+      "agent": "monitor",
+      "tools": [
+        "approval_history"
+      ],
+      "permissions": [
+        "read_approval_history"
+      ],
+      "sideEffects": false,
+      "enabledByDefault": true
+    },
+    {
+      "id": "quick-notes",
+      "name": "Quick Notes",
+      "description": "Capture user-authored notes and let the user choose whether to save them as long-term memories.",
+      "agent": "memory_curator",
+      "tools": [
+        "memory_save",
+        "memory_search"
+      ],
+      "permissions": [
+        "write_memories_after_confirmation",
+        "read_memories"
+      ],
+      "sideEffects": true,
+      "confirmation": "before_saving",
+      "enabledByDefault": true
+    },
+    {
+      "id": "browser-capability-check",
+      "name": "Device Capability Check",
+      "description": "Report browser-supported features and granted permissions without pretending to read private operating-system telemetry.",
+      "agent": "simple",
+      "tools": [
+        "browser_capabilities"
+      ],
+      "permissions": [
+        "read_browser_capabilities"
+      ],
+      "sideEffects": false,
+      "enabledByDefault": true
+    }
+  ]
+}
